@@ -309,8 +309,8 @@ load();cd();setInterval(()=>{if(!document.hidden)load()},30000);setInterval(cd,3
         <li><b>Phone:</b> drag on the screen to move. It fires while your finger is down.</li>
         <li><b>Keyboard:</b> arrow keys to move, Space to zap, P to pause.</li>
         <li><b>Extra gnome</b> at 10K, 25K and 50K points.</li>
-        <li><b>Power Shroom:</b> a glowing gold shroom flies across every wave. Hit it 3 times for the <b>Arc Blaster</b>: 20 seconds of 5-way shots that blast through several enemies at once.</li>
-        <li><b>Black Dragonfly:</b> a fast black dragonfly zig-zags through every wave. Hit it twice for a <b>Gnome Shield</b> that blocks every enemy shot for 20 seconds.</li>
+        <li><b>Power Shroom:</b> a glowing gold shroom flies across every wave. Hit it 3 times for the <b>Arc Blaster</b>: 20 seconds of 5-way shots that blast through several enemies at once. As a double gnome it becomes a 7-way fire fan.</li>
+        <li><b>Black Dragonfly:</b> a fast black dragonfly zig-zags through every wave. Hit it twice for a <b>Gnome Shield</b> that blocks every enemy shot for 20 seconds. It covers both gnomes when you're a double gnome.</li>
         <li>Top 10 scores go on the high score board with your initials.</li>
       </ul>
     </div>
@@ -594,7 +594,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='p
 function boom(x,y,col,n){for(let i=0;i<(n||16);i++){const a=Math.random()*6.28,s=Math.random()*3+1;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:30+Math.random()*20,c:col})}}
 function float(x,y,txt,c,l){floaters.push({x,y,txt,c,l:l||50})}
 function fire(){if(P.cd>0||P.dead)return;
-  if(P.arc>0){if(shots.length>=40)return;shipXs().forEach(x=>{for(const a of[-.5,-.25,0,.25,.5])shots.push({x:x+17,y:P.y-22,vx:Math.sin(a)*9,vy:Math.cos(a)*9,arc:1,hits:[]})});P.cd=16;P.flash=5;snd(900,.12,'sawtooth',.04,200);snd(450,.15,'triangle',.04,150);return}
+  if(P.arc>0){if(shots.length>=40)return;
+    if(P.dual){for(const a of[-.66,-.44,-.22,0,.22,.44,.66])shots.push({x:P.x+17,y:P.y-24,vx:Math.sin(a)*9,vy:Math.cos(a)*9,arc:1,fl:1,hits:[]});P.cd=14;P.flash=6;snd(180,.18,'sawtooth',.05,70);snd(900,.12,'sawtooth',.04,200);return}
+    for(const a of[-.5,-.25,0,.25,.5])shots.push({x:P.x+17,y:P.y-22,vx:Math.sin(a)*9,vy:Math.cos(a)*9,arc:1,hits:[]});P.cd=16;P.flash=5;snd(900,.12,'sawtooth',.04,200);snd(450,.15,'triangle',.04,150);return}
   if(shots.length>=(P.dual?6:3))return;shipXs().forEach(x=>shots.push({x:x+17,y:P.y-22,fl:P.dual}));P.cd=12;P.flash=5;if(P.dual){snd(180,.18,'sawtooth',.05,70);snd(90,.2,'triangle',.05)}else snd(1200,.09,'sawtooth',.035,300)}
 function drawFlame(s){const f=1+Math.sin(t*.9+s.x)*.18;ctx.save();ctx.translate(s.x,s.y);
   const g=ctx.createLinearGradient(0,-18,0,26);g.addColorStop(0,'#fffbd0');g.addColorStop(.3,'#ffd23c');g.addColorStop(.65,'#ff6a1f');g.addColorStop(1,'rgba(230,30,20,0)');
@@ -703,12 +705,12 @@ function update(){
           float(W/2,H/2+80,'GNOME SHIELD!','#b388ff',110);float(w.x,w.y,'400','#b388ff');
           [392,523,659,784].forEach((n,i)=>setTimeout(()=>snd(n,.16,'triangle',.06),i*90));break}}}}
   // shield blocks enemy shots
-  if(P.shield>0&&P.dead===0){eshots=eshots.filter(s=>{const hit=shipXs().some(x=>Math.hypot(s.x-x-4,s.y-P.y+2)<36);if(hit){boom(s.x,s.y,'#b388ff',6);snd(1400,.05,'sine',.03)}return !hit})}
+  if(P.shield>0&&P.dead===0){eshots=eshots.filter(s=>{const hit=P.dual?((s.x-P.x-4)/48)**2+((s.y-P.y+2)/36)**2<1:Math.hypot(s.x-P.x-4,s.y-P.y+2)<36;if(hit){boom(s.x,s.y,'#b388ff',6);snd(1400,.05,'sine',.03)}return !hit})}
 
   // shots vs enemies (and captive gnomes)
   shots.forEach(s=>{foes.forEach(f=>{if(s.dead||f.dead||(s.arc&&s.hits.includes(f)))return;
     if(f.captive&&near(s,{x:f.x,y:f.y-26},14)){s.dead=1;f.captive=false;boom(f.x,f.y-26,'#ff4d5e',20);float(f.x,f.y-30,'OOPS!','#ff4d5e');snd(100,.4,'sawtooth',.06,40);return}
-    if(near(s,f,RADIUS[f.k]+(s.fl?6:0)+(s.arc?3:0))){if(s.arc){s.hits.push(f);if(s.hits.length>=3)s.dead=1}else s.dead=1;f.hp--;if((s.fl||s.arc)&&f.hp>0)f.hp=0;
+    if(near(s,f,RADIUS[f.k]+(s.fl?6:0)+(s.arc?3:0))){if(s.arc){s.hits.push(f);if(s.hits.length>=(s.fl?4:3))s.dead=1}else s.dead=1;f.hp--;if((s.fl||s.arc)&&f.hp>0)f.hp=0;
       if(f.hp<=0){f.dead=1;const div=f.st==='dive'||f.st==='beamgo'||f.st==='beam';
         let pts=PTS[f.k]*(div?2:1);
         boom(f.x,f.y,f.k==='mush'?'#ff4d5e':f.k==='fly'?'#4fe3d4':f.k==='boss'?'#c13bff':'#8cff3a',f.k==='boss'?26:16);
@@ -789,8 +791,8 @@ function drawPower(w){ctx.save();ctx.shadowColor='#ffe066';ctx.shadowBlur=18+Mat
 function drawBlackFly(w){ctx.save();ctx.shadowColor='#b388ff';ctx.shadowBlur=14+Math.sin(t*.25)*6;if(w.hit&&w.hit%4<2)ctx.globalAlpha=.5;
   ctx.translate(w.x,w.y);ctx.scale(w.s||1.4,w.s||1.4);drawFly(0,0,true);ctx.restore();
   for(let i=0;i<2;i++){ctx.fillStyle=i<w.hp?'#b388ff':'rgba(179,136,255,.25)';ctx.fillRect(w.x-6+i*7,w.y-34,5,3)}}
-function drawArc(s){ctx.save();ctx.globalAlpha=.4;ctx.fillStyle='#ffb21a';ctx.beginPath();ctx.arc(s.x-s.vx*.8,s.y+s.vy*.8,2.6,0,7);ctx.fill();
-  ctx.globalAlpha=1;ctx.fillStyle='#ffe066';ctx.shadowColor='#ffb21a';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(s.x,s.y,3.6,0,7);ctx.fill();
+function drawArc(s){const F=s.fl,R=F?4.8:3.6;ctx.save();ctx.globalAlpha=.45;ctx.fillStyle=F?'#ff6a1f':'#ffb21a';ctx.beginPath();ctx.arc(s.x-s.vx*.8,s.y+s.vy*.8,R*.75,0,7);ctx.fill();if(F){ctx.beginPath();ctx.arc(s.x-s.vx*1.6,s.y+s.vy*1.6,R*.5,0,7);ctx.fill()}
+  ctx.globalAlpha=1;ctx.fillStyle=F?'#ffd23c':'#ffe066';ctx.shadowColor=F?'#ff6a1f':'#ffb21a';ctx.shadowBlur=F?14:10;ctx.beginPath();ctx.arc(s.x,s.y,R,0,7);ctx.fill();
   ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,1.6,0,7);ctx.fill();ctx.restore()}
 
 // ---------- drawing ----------
@@ -818,7 +820,7 @@ function draw(){
       shipXs().forEach(x=>{ctx.fillStyle='rgba(98,216,243,'+(0.35+Math.random()*.3)+')';ctx.beginPath();ctx.moveTo(x-8,P.y+24);ctx.lineTo(x,P.y+36+Math.random()*8);ctx.lineTo(x+8,P.y+24);ctx.fill();
         if(P.dual){ctx.save();ctx.shadowColor='#ff6a1f';ctx.shadowBlur=14+Math.sin(t*.3)*5;drawGnome(x,P.y,false,1,true);ctx.restore()}else drawGnome(x,P.y);if(P.flash){ctx.fillStyle=P.dual?'rgba(255,170,60,.95)':'rgba(191,246,255,.9)';ctx.beginPath();ctx.arc(x+17.5,P.y-17,4+P.flash,0,7);ctx.fill()}})}
   }
-  if(state==='play'&&P.dead===0&&P.shield>0&&!(P.shield<180&&Math.floor(t/6)%2))shipXs().forEach(x=>{ctx.save();ctx.strokeStyle='rgba(179,136,255,.9)';ctx.lineWidth=2.5;ctx.shadowColor='#b388ff';ctx.shadowBlur=14;ctx.fillStyle='rgba(179,136,255,.12)';ctx.beginPath();ctx.arc(x+4,P.y-2,32+Math.sin(t*.2)*1.5,0,7);ctx.fill();ctx.stroke();ctx.restore()});
+  if(state==='play'&&P.dead===0&&P.shield>0&&!(P.shield<180&&Math.floor(t/6)%2)){const q=Math.sin(t*.2)*1.5;ctx.save();ctx.strokeStyle='rgba(179,136,255,.9)';ctx.lineWidth=2.5;ctx.shadowColor='#b388ff';ctx.shadowBlur=14;ctx.fillStyle='rgba(179,136,255,.12)';ctx.beginPath();ctx.ellipse(P.x+4,P.y-2,(P.dual?44:32)+q,32+q,0,0,7);ctx.fill();ctx.stroke();ctx.restore()}
   parts.forEach(p=>{ctx.globalAlpha=Math.min(1,p.l/30);ctx.fillStyle=p.c;ctx.fillRect(p.x-1.5,p.y-1.5,3,3)});ctx.globalAlpha=1;
   floaters.forEach(f=>{ctx.globalAlpha=Math.min(1,f.l/25);txt(f.txt,f.x<70?70:f.x>W-70?W-70:f.x,f.y,8,f.c)});ctx.globalAlpha=1;
   // HUD
