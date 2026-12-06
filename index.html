@@ -44,7 +44,7 @@ h2{font-size:clamp(28px,5vw,44px)}
 <header class="top"><div class="wrap">
   <a class="logo" href="#top">Gnome Evolution</a>
   <nav class="nav" aria-label="Sections">
-    <a href="#rares">Rarest</a><a href="#floor">Floor</a><a href="#arcade">Arcade</a><a href="#weekly">Win an NFT</a>
+    <a href="#rares">Rarest</a><a href="#floor">Floor</a><a href="#arcade">Arcade</a><a href="#weekly">Win an NFT</a><a class="hide-s" href="#media">Media</a>
     <a class="hide-s" href="https://xrp.cafe/collection/gnome-evolution">XRP.Cafe</a>
   </nav>
 </div></header>
@@ -200,6 +200,7 @@ h2{font-size:clamp(28px,5vw,44px)}
 .wk-col li:first-child{color:var(--yel)}
 .wk-col li:last-child{border-bottom:0}
 .wk-empty{color:var(--mut);font:400 14px Rubik,sans-serif}
+.wk-at{font:400 clamp(16px,2.6vw,20px) Bungee,sans-serif;color:var(--cy);margin:26px 0 0}
 </style>
 <div class="wk" id="weekly" aria-live="polite">
   <div class="wk-top"><h3>🏆 WEEKLY NFT CONTEST</h3><span class="wk-cd" id="wkCd"></span></div>
@@ -208,6 +209,11 @@ h2{font-size:clamp(28px,5vw,44px)}
   <div class="wk-grid">
     <div class="wk-col"><h4>Gnome Blaster · this week</h4><ol id="wkB"><li class="wk-empty">Loading…</li></ol></div>
     <div class="wk-col"><h4>Gnome Cart · this week</h4><ol id="wkC"><li class="wk-empty">Loading…</li></ol></div>
+  </div>
+  <h3 class="wk-at">ALL-TIME TOP 10</h3>
+  <div class="wk-grid">
+    <div class="wk-col"><h4>Gnome Blaster · all-time</h4><ol id="atB"><li class="wk-empty">Loading…</li></ol></div>
+    <div class="wk-col"><h4>Gnome Cart · all-time</h4><ol id="atC"><li class="wk-empty">Loading…</li></ol></div>
   </div>
 </div>
 <script>
@@ -227,6 +233,11 @@ async function load(){const w=wk(),a=A+w*WK,b=a+WK;
   if(w>=1){try{const[pb,pc]=await Promise.all([range('blaster',a-WK,a),range('cart',a-WK,a)]);const tb=top(pb,false)[0],tc=top(pc,true)[0];const d=new Date(a).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Anchorage'});
     const L=document.getElementById('wkLast');L.hidden=false;L.innerHTML='🎉 <b>Winners for the week ending '+d+':</b> Gnome Blaster: '+(tb?'<b>'+tb[0]+'</b> with '+fS(tb[1]):'no entries')+' · Gnome Cart: '+(tc?'<b>'+tc[0]+'</b> in '+fT(tc[1]):'no entries')+'. Each wins a Gnome Evolution NFT. DM @LedgerGnomes589 to claim!'}catch(e){}}
 }
+async function loadAll(){try{const q=async(g,o)=>{const r=await fetch(FB+'/'+g+'.json?orderBy=%22s%22&'+o,{cache:'no-store'});if(!r.ok)throw 0;return Object.values((await r.json())||{}).filter(x=>x&&isFinite(+x.s)&&+x.s>0).map(x=>[cl(x.n),+x.s])};
+  const[b,c]=await Promise.all([q('blaster','limitToLast=10'),q('cart','limitToFirst=10')]);
+  const fl=(el,rows,f,empty)=>{if(!rows.length){el.innerHTML='<li class="wk-empty">'+empty+'</li>';return}el.innerHTML='';rows.forEach(([n,s],i)=>{const li=document.createElement('li');li.innerHTML='<span>'+(i+1)+'. '+n+'</span><span>'+f(s)+'</span>';el.append(li)})};
+  fl(document.getElementById('atB'),b.sort((x,y)=>y[1]-x[1]),fS,'No scores yet. Be the first!');fl(document.getElementById('atC'),c.sort((x,y)=>x[1]-y[1]),fT,'No race times yet. Be the first!')}catch(e){['atB','atC'].forEach(id=>document.getElementById(id).innerHTML='<li class="wk-empty">Board unavailable right now.</li>')}}
+loadAll();setInterval(()=>{if(!document.hidden)loadAll()},30000);
 function cd(){const end=A+(wk()+1)*WK,ms=Math.max(0,end-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;document.getElementById('wkCd').textContent='ENDS IN '+d+'D '+h+'H '+m+'M'}
 load();cd();setInterval(()=>{if(!document.hidden)load()},30000);setInterval(cd,30000);
 }
@@ -294,6 +305,28 @@ load();cd();setInterval(()=>{if(!document.hidden)load()},30000);setInterval(cd,3
     </div>
   </div>
 </div></section>
+
+<style>
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:start}
+.mcard{min-width:0}
+.mcard .twitter-tweet{margin:0 auto!important}
+.mcard blockquote.twitter-tweet{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px;color:var(--ink);font-size:16px}
+.mcard blockquote.twitter-tweet a{color:var(--cy)}
+.mmore{text-align:center;margin-top:28px}
+</style>
+<section class="band" id="media" aria-labelledby="mediaH"><div class="wrap">
+  <div class="ahead"><h2 id="mediaH">GNOME MEDIA</h2><p>The latest videos from <a href="https://x.com/LedgerGnomes589">@LedgerGnomes589</a>. Press play to watch right here.</p></div>
+  <div class="mgrid">
+    <div class="mcard"><blockquote class="twitter-tweet" data-theme="dark" data-dnt="true" data-conversation="none" data-align="center"><p lang="en" dir="ltr">The future is bright $XRP NFTs</p>&mdash; Gnomes (@LedgerGnomes589) <a href="https://twitter.com/LedgerGnomes589/status/2129368224378839503">December 5, 2026</a></blockquote></div>
+    <div class="mcard"><blockquote class="twitter-tweet" data-theme="dark" data-dnt="true" data-conversation="none" data-align="center"><p lang="en" dir="ltr">My happy dance knowing I have a couple rare @chroopsx in my wallet.</p>&mdash; Gnomes (@LedgerGnomes589) <a href="https://twitter.com/LedgerGnomes589/status/2125715127311966235">November 25, 2026</a></blockquote></div>
+    <div class="mcard"><blockquote class="twitter-tweet" data-theme="dark" data-dnt="true" data-conversation="none" data-align="center"><p lang="en" dir="ltr">$XRP has dope NFTs!</p>&mdash; Gnomes (@LedgerGnomes589) <a href="https://twitter.com/LedgerGnomes589/status/2116631399289790715">October 31, 2026</a></blockquote></div>
+    <div class="mcard"><blockquote class="twitter-tweet" data-theme="dark" data-dnt="true" data-conversation="none" data-align="center"><p lang="en" dir="ltr">Gnomes still here! #XRPL has dope NFTs! $XRP is the standard!</p>&mdash; Gnomes (@LedgerGnomes589) <a href="https://twitter.com/LedgerGnomes589/status/2114476078798717345">October 25, 2026</a></blockquote></div>
+    <div class="mcard"><blockquote class="twitter-tweet" data-theme="dark" data-dnt="true" data-conversation="none" data-align="center"><p lang="en" dir="ltr">🎬 Gnome video</p>&mdash; Gnomes (@LedgerGnomes589) <a href="https://twitter.com/LedgerGnomes589/status/2113833916830544327">October 23, 2026</a></blockquote></div>
+  </div>
+  <p class="mmore"><a class="btn b-ghost" href="https://x.com/LedgerGnomes589/media">More videos on X →</a></p>
+</div></section>
+<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+
 
 <style>
 .foot{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
