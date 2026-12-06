@@ -310,7 +310,7 @@ $('ef').addEventListener('submit',async e=>{e.preventDefault();if(!statsRef)retu
 }
 </script>
 <script>
-{const tabs=document.querySelectorAll('.tabs [role=tab]');const pick=g=>tabs.forEach(x=>{const on=x.dataset.g===g;x.setAttribute('aria-selected',on);document.getElementById('p-'+x.dataset.g).hidden=!on});tabs.forEach(b=>b.addEventListener('click',()=>pick(b.dataset.g)));const go=()=>{const h=location.hash.slice(1);if(h==='blaster'||h==='cart'){pick(h);setTimeout(()=>document.getElementById('arcade').scrollIntoView(),60)}};go();addEventListener('hashchange',go)}
+{const tabs=document.querySelectorAll('.tabs [role=tab]');const pick=g=>tabs.forEach(x=>{const on=x.dataset.g===g;x.setAttribute('aria-selected',on);document.getElementById('p-'+x.dataset.g).hidden=!on});tabs.forEach(b=>b.addEventListener('click',()=>pick(b.dataset.g)));const go=()=>{const h=location.hash.slice(1);if(h==='blaster'||h==='cart'){pick(h);const s=()=>document.getElementById('arcade').scrollIntoView({behavior:'instant'});setTimeout(s,60);addEventListener('load',s,{once:true})}};go();addEventListener('hashchange',go)}
 </script>
 <script>
 {
