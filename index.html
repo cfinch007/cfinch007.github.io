@@ -310,6 +310,7 @@ load();cd();setInterval(()=>{if(!document.hidden)load()},30000);setInterval(cd,3
         <li><b>Keyboard:</b> arrow keys to move, Space to zap, P to pause.</li>
         <li><b>Extra gnome</b> at 10K, 25K and 50K points.</li>
         <li><b>Power Shroom:</b> a glowing gold shroom flies across every wave. Hit it 3 times for the <b>Arc Blaster</b>: 20 seconds of 5-way shots that blast through several enemies at once.</li>
+        <li><b>Black Dragonfly:</b> a fast black dragonfly zig-zags through every wave. Hit it twice for a <b>Gnome Shield</b> that blocks every enemy shot for 20 seconds.</li>
         <li>Top 10 scores go on the high score board with your initials.</li>
       </ul>
     </div>
@@ -544,10 +545,10 @@ async function saveScore(n,s){
 
 // ---------- state ----------
 let state='title',score=0,lives=3,level=1,P=newP(),shots=[],eshots=[],foes=[],parts=[],floaters=[],rescue=null,capAnim=null;
-let power=null,sway=0,t=0,paused=false,banner=0,diveTimer=0,overT=0;
+let power=null,blackFly=null,sway=0,t=0,paused=false,banner=0,diveTimer=0,overT=0;
 const stars=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*1.6+.4,v:Math.random()*1.2+.3}));
 const keys={};let touchX=null,touching=false;
-function newP(){return{x:W/2,y:H-52,cd:0,inv:0,dead:0,dual:false,flash:0,arc:0}}
+function newP(){return{x:W/2,y:H-52,cd:0,inv:0,dead:0,dual:false,flash:0,arc:0,shield:0}}
 const shipXs=()=>P.dual?[P.x-12,P.x+12]:[P.x];
 const RADIUS={mush:13,fly:13,bug:14,boss:17};
 const PTS={mush:50,fly:80,bug:100,boss:150};
@@ -557,6 +558,7 @@ function reset(){bonusIdx=0;score=0;lives=3;level=1;P=newP();rescue=null;capAnim
 function startWave(){
   shots=[];eshots=[];foes=[];banner=120;diveTimer=120;
   {const L=Math.random()<.5;power={x:L?-30:W+30,y:245,vx:L?1.7:-1.7,hp:3,delay:300+Math.random()*240,ph:0,hit:0}}
+  {const L=Math.random()<.5;blackFly={x:L?-30:W+30,y:320,vx:L?2.4:-2.4,hp:2,delay:700+Math.random()*400,ph:0,hit:0}}
   const rows=[['boss',4,52],['fly',6,46],['bug',8,40],['mush',8,38],['mush',8,38]];
   let n=0;
   rows.forEach(([k,c,sp],r)=>{for(let i=0;i<c;i++){const side=(n%2)?1:-1;
@@ -610,7 +612,7 @@ function update(){
   if(state!=='play'||paused)return;
   if(banner>0)banner--;
   const spd=4.2+level*.1,pad=P.dual?12:0;
-  if(P.dead>0){if(--P.dead===0){if(lives<=0){gameOver();return}P.x=W/2;P.inv=120;P.dual=false;P.arc=0}}
+  if(P.dead>0){if(--P.dead===0){if(lives<=0){gameOver();return}P.x=W/2;P.inv=120;P.dual=false;P.arc=0;P.shield=0}}
   else if(P.dead===0){
     if(keys.ArrowLeft||keys.KeyA)P.x-=spd;
     if(keys.ArrowRight||keys.KeyD)P.x+=spd;
@@ -618,7 +620,7 @@ function update(){
     P.x=Math.max(22+pad,Math.min(W-26-pad,P.x));
     if(keys.Space||touching)fire();
   }
-  if(P.cd>0)P.cd--;if(P.inv>0)P.inv--;if(P.flash>0)P.flash--;if(P.arc>0&&P.dead===0)P.arc--;
+  if(P.cd>0)P.cd--;if(P.inv>0)P.inv--;if(P.flash>0)P.flash--;if(P.arc>0&&P.dead===0)P.arc--;if(P.shield>0&&P.dead===0)P.shield--;
   shots=shots.filter(s=>{if(s.arc){s.x+=s.vx;s.y-=s.vy}else s.y-=9;return s.y>-12&&s.x>-12&&s.x<W+12});
   eshots=eshots.filter(s=>(s.x+=s.vx,s.y+=s.vy)<H+10);
   const ox=Math.sin(sway)*22,breathe=1+Math.sin(sway*1.7)*.04;
@@ -689,6 +691,20 @@ function update(){
           float(W/2,H/2+60,'ARC BLASTER!','#ffe066',110);float(w.x,w.y,'500','#ffe066');
           [523,784,1047,1568].forEach((n,i)=>setTimeout(()=>snd(n,.14,'square',.05),i*90));break}}}}
 
+  // black dragonfly: zig-zags low each wave; 2 hits = shield
+  if(blackFly){const w=blackFly;
+    if(w.delay>0)w.delay--;
+    else{w.ph+=.09;w.x+=w.vx;w.y=320+Math.sin(w.ph)*30;if(w.hit>0)w.hit--;
+      if((w.x>W-20&&w.vx>0)||(w.x<20&&w.vx<0))w.vx=-w.vx;
+      for(const s of shots){if(s.dead||!near(s,w,18))continue;
+        if(s.arc){if(s.hits.includes(w))continue;s.hits.push(w)}else s.dead=1;
+        w.hp--;w.hit=8;snd(600,.08,'square',.05,300);boom(w.x,w.y,'#b388ff',8);
+        if(w.hp<=0){boom(w.x,w.y,'#b388ff',30);boom(w.x,w.y,'#444',16);score+=400;P.shield=1200;blackFly=null;
+          float(W/2,H/2+80,'GNOME SHIELD!','#b388ff',110);float(w.x,w.y,'400','#b388ff');
+          [392,523,659,784].forEach((n,i)=>setTimeout(()=>snd(n,.16,'triangle',.06),i*90));break}}}}
+  // shield blocks enemy shots
+  if(P.shield>0&&P.dead===0){eshots=eshots.filter(s=>{const hit=shipXs().some(x=>Math.hypot(s.x-x-4,s.y-P.y+2)<36);if(hit){boom(s.x,s.y,'#b388ff',6);snd(1400,.05,'sine',.03)}return !hit})}
+
   // shots vs enemies (and captive gnomes)
   shots.forEach(s=>{foes.forEach(f=>{if(s.dead||f.dead||(s.arc&&s.hits.includes(f)))return;
     if(f.captive&&near(s,{x:f.x,y:f.y-26},14)){s.dead=1;f.captive=false;boom(f.x,f.y-26,'#ff4d5e',20);float(f.x,f.y-30,'OOPS!','#ff4d5e');snd(100,.4,'sawtooth',.06,40);return}
@@ -746,13 +762,13 @@ function drawBug(x,y,boss,hp){const fl=Math.sin(t*.6+x)*.25,S=boss?1.25:1;
   ctx.shadowBlur=0;ctx.fillStyle='#f5f0d0';ctx.lineWidth=1.3;
   for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(s*4.5,11);ctx.quadraticCurveTo(s*8,16,s*1.5,19);ctx.lineTo(s*2.5,14.5);ctx.closePath();ctx.fill();ctx.stroke()}
   ctx.restore()}
-function drawFly(x,y){const fl=.55+.45*Math.abs(Math.sin(t*1.3+x));
-  ctx.save();ctx.translate(x,y);ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=1.2;ctx.fillStyle='rgba(170,240,255,.45)';
+function drawFly(x,y,dark){const fl=.55+.45*Math.abs(Math.sin(t*1.3+x));
+  ctx.save();ctx.translate(x,y);ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=1.2;ctx.fillStyle=dark?'rgba(70,50,100,.6)':'rgba(170,240,255,.45)';
   for(const s of[-1,1]){ctx.beginPath();ctx.ellipse(s*11,-3,11,3.4*fl,-s*.15,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.ellipse(s*10,3,9.5,3*fl,s*.22,0,7);ctx.fill();ctx.stroke()}
-  ctx.strokeStyle='#000';ctx.lineWidth=1.8;ctx.fillStyle='#17a39a';ctx.beginPath();ctx.ellipse(0,-14,2.8,12,0,0,7);ctx.fill();ctx.stroke();
-  ctx.strokeStyle='#0b4d48';ctx.lineWidth=1.2;for(const yy of[-21,-17,-13,-9]){ctx.beginPath();ctx.moveTo(-2.4,yy);ctx.lineTo(2.4,yy);ctx.stroke()}
-  ctx.strokeStyle='#000';ctx.lineWidth=1.8;ctx.fillStyle='#0e7f86';ctx.beginPath();ctx.ellipse(0,1,4.6,5.2,0,0,7);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#ff3355';ctx.beginPath();ctx.arc(-3.3,7.5,3.7,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(3.3,7.5,3.7,0,7);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#000';ctx.lineWidth=1.8;ctx.fillStyle=dark?'#141018':'#17a39a';ctx.beginPath();ctx.ellipse(0,-14,2.8,12,0,0,7);ctx.fill();ctx.stroke();
+  ctx.strokeStyle=dark?'#7a52d1':'#0b4d48';ctx.lineWidth=1.2;for(const yy of[-21,-17,-13,-9]){ctx.beginPath();ctx.moveTo(-2.4,yy);ctx.lineTo(2.4,yy);ctx.stroke()}
+  ctx.strokeStyle='#000';ctx.lineWidth=1.8;ctx.fillStyle=dark?'#241830':'#0e7f86';ctx.beginPath();ctx.ellipse(0,1,4.6,5.2,0,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle=dark?'#b388ff':'#ff3355';ctx.beginPath();ctx.arc(-3.3,7.5,3.7,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(3.3,7.5,3.7,0,7);ctx.fill();ctx.stroke();
   ctx.fillStyle='#fff';ctx.fillRect(-4.5,6,1.4,1.4);ctx.fillRect(2.1,6,1.4,1.4);
   ctx.restore()}
 function drawFoe(f){if(f.k==='mush')drawMush(f.x,f.y,1);else if(f.k==='fly')drawFly(f.x,f.y);else drawBug(f.x,f.y,f.k==='boss',f.hp)}
@@ -770,6 +786,9 @@ function drawPower(w){ctx.save();ctx.shadowColor='#ffe066';ctx.shadowBlur=18+Mat
   ctx.save();ctx.translate(w.x,w.y);ctx.fillStyle='#fff7c2';
   for(let i=0;i<4;i++){const a=t*.06+i*1.57;ctx.save();ctx.translate(Math.cos(a)*24,Math.sin(a)*14);ctx.rotate(t*.1);ctx.fillRect(-1,-4,2,8);ctx.fillRect(-4,-1,8,2);ctx.restore()}ctx.restore();
   for(let i=0;i<3;i++){ctx.fillStyle=i<w.hp?'#ffe066':'rgba(255,224,102,.25)';ctx.fillRect(w.x-10+i*7,w.y-26,5,3)}}
+function drawBlackFly(w){ctx.save();ctx.shadowColor='#b388ff';ctx.shadowBlur=14+Math.sin(t*.25)*6;if(w.hit&&w.hit%4<2)ctx.globalAlpha=.5;
+  ctx.translate(w.x,w.y);ctx.scale(w.s||1.4,w.s||1.4);drawFly(0,0,true);ctx.restore();
+  for(let i=0;i<2;i++){ctx.fillStyle=i<w.hp?'#b388ff':'rgba(179,136,255,.25)';ctx.fillRect(w.x-6+i*7,w.y-34,5,3)}}
 function drawArc(s){ctx.save();ctx.globalAlpha=.4;ctx.fillStyle='#ffb21a';ctx.beginPath();ctx.arc(s.x-s.vx*.8,s.y+s.vy*.8,2.6,0,7);ctx.fill();
   ctx.globalAlpha=1;ctx.fillStyle='#ffe066';ctx.shadowColor='#ffb21a';ctx.shadowBlur=10;ctx.beginPath();ctx.arc(s.x,s.y,3.6,0,7);ctx.fill();
   ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,1.6,0,7);ctx.fill();ctx.restore()}
@@ -790,6 +809,7 @@ function draw(){
     foes.forEach(f=>{if(f.st==='beam')drawBeam(f)});
     foes.forEach(f=>{drawFoe(f);if(f.captive){ctx.save();ctx.translate(f.x,f.y-26);ctx.rotate(Math.PI);drawGnome(0,0,true,.85);ctx.restore()}});
     if(power&&power.delay<=0)drawPower(power);
+    if(blackFly&&blackFly.delay<=0)drawBlackFly(blackFly);
     shots.forEach(s=>s.arc?drawArc(s):s.fl?drawFlame(s):drawZap(s));
     ctx.fillStyle='#ff4d5e';eshots.forEach(s=>{ctx.beginPath();ctx.arc(s.x,s.y,3.2,0,7);ctx.fill()});
     if(capAnim){ctx.save();ctx.translate(capAnim.x,capAnim.y);ctx.rotate(capAnim.rot);drawGnome(0,0,true);ctx.restore()}
@@ -798,6 +818,7 @@ function draw(){
       shipXs().forEach(x=>{ctx.fillStyle='rgba(98,216,243,'+(0.35+Math.random()*.3)+')';ctx.beginPath();ctx.moveTo(x-8,P.y+24);ctx.lineTo(x,P.y+36+Math.random()*8);ctx.lineTo(x+8,P.y+24);ctx.fill();
         if(P.dual){ctx.save();ctx.shadowColor='#ff6a1f';ctx.shadowBlur=14+Math.sin(t*.3)*5;drawGnome(x,P.y,false,1,true);ctx.restore()}else drawGnome(x,P.y);if(P.flash){ctx.fillStyle=P.dual?'rgba(255,170,60,.95)':'rgba(191,246,255,.9)';ctx.beginPath();ctx.arc(x+17.5,P.y-17,4+P.flash,0,7);ctx.fill()}})}
   }
+  if(state==='play'&&P.dead===0&&P.shield>0&&!(P.shield<180&&Math.floor(t/6)%2))shipXs().forEach(x=>{ctx.save();ctx.strokeStyle='rgba(179,136,255,.9)';ctx.lineWidth=2.5;ctx.shadowColor='#b388ff';ctx.shadowBlur=14;ctx.fillStyle='rgba(179,136,255,.12)';ctx.beginPath();ctx.arc(x+4,P.y-2,32+Math.sin(t*.2)*1.5,0,7);ctx.fill();ctx.stroke();ctx.restore()});
   parts.forEach(p=>{ctx.globalAlpha=Math.min(1,p.l/30);ctx.fillStyle=p.c;ctx.fillRect(p.x-1.5,p.y-1.5,3,3)});ctx.globalAlpha=1;
   floaters.forEach(f=>{ctx.globalAlpha=Math.min(1,f.l/25);txt(f.txt,f.x<70?70:f.x>W-70?W-70:f.x,f.y,8,f.c)});ctx.globalAlpha=1;
   // HUD
@@ -807,13 +828,15 @@ function draw(){
   txt('LV '+level,W-12,18,8,'#62d8f3','right');
   if(state==='play'&&spr){const n=P.dead===0?lives-1:lives;for(let i=0;i<n;i++)ctx.drawImage(spr,W-26-i*20,24,17,19)}
   if(state==='play'&&P.arc>0){txt('ARC',12,H-14,7,'#ffe066','left');ctx.fillStyle='rgba(255,224,102,.25)';ctx.fillRect(40,H-21,90,7);ctx.fillStyle=P.arc<180&&Math.floor(t/6)%2?'#fff':'#ffe066';ctx.fillRect(40,H-21,90*P.arc/1200,7)}
+  if(state==='play'&&P.shield>0){txt('SHIELD',W-12,H-14,7,'#b388ff','right');ctx.fillStyle='rgba(179,136,255,.25)';ctx.fillRect(W-150,H-21,90,7);ctx.fillStyle=P.shield<180&&Math.floor(t/6)%2?'#fff':'#b388ff';ctx.fillRect(W-150,H-21,90*P.shield/1200,7)}
   if(state==='title'){
     txt('GNOME',W/2,78,24,'#62d8f3');txt('BLASTER',W/2,110,24,'#ff4d5e');
     drawGnome(W/2,180,false,1.6);
     if(Math.floor(t/400)%2===0){
       const rows=[['mush','ANGRY SHROOM',50],['fly','DRAGONFLY',80],['bug','FUD BUG',100],['boss','FUD QUEEN',150]];
-      rows.forEach(([k,name,p],i)=>{const y=262+i*38;drawFoe({k,x:80,y,hp:2});txt(name,112,y-2,8,'#fff','left');txt(p+' PTS',112,y+12,8,'#9fb4e8','left')});
-      {const y=262+4*38;drawPower({x:80,y,hp:3,hit:0});txt('POWER SHROOM',112,y-2,8,'#ffe066','left');txt('3 HITS = ARC SHOT',112,y+12,8,'#9fb4e8','left')}
+      rows.forEach(([k,name,p],i)=>{const y=248+i*31;drawFoe({k,x:80,y,hp:2});txt(name,112,y-2,8,'#fff','left');txt(p+' PTS',112,y+12,8,'#9fb4e8','left')});
+      {const y=248+4*31;drawPower({x:80,y,hp:3,hit:0});txt('POWER SHROOM',112,y-2,8,'#ffe066','left');txt('3 HITS = ARC SHOT',112,y+12,8,'#9fb4e8','left')}
+      {const y=412;drawBlackFly({x:80,y,hp:2,hit:0,s:1});txt('BLACK DRAGONFLY',112,y-2,8,'#b388ff','left');txt('2 HITS = SHIELD',112,y+12,8,'#9fb4e8','left')}
       txt('SHROOMS CAN BEAM YOU UP!',W/2,448,8,'#62d8f3');txt('SHOOT THAT SHROOM TO GET',W/2,466,8,'#9fb4e8');txt('YOUR GNOME BACK: DOUBLE GNOME',W/2,482,8,'#9fb4e8');txt('EXTRA GNOME AT 10K, 25K + 50K',W/2,504,8,'#ffe066');
     }else drawBoard(268);
     if(Math.floor(t/30)%2)txt('TAP OR PRESS SPACE',W/2,530,10,'#fff');
