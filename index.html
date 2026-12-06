@@ -350,7 +350,7 @@ function unlock(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioCon
 const clean=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,3)||'???';
 let local=[],shared=[],mine=[],board=[],db=null,uid=null,online=false;
 try{local=JSON.parse(localStorage.getItem('gb-scores-2')||'[]').filter(e=>e&&typeof e.s==='number')}catch(e){local=[]}
-function mergeBoard(){const m=new Map();[...shared,...local].forEach(e=>m.set(e.n+'|'+e.s+'|'+(e.t||0),e));board=[...m.values()].sort((a,b)=>b.s-a.s).slice(0,10)}
+function mergeBoard(){const m=new Map();[...shared,...local].forEach(e=>m.set(e.n+'|'+e.s,e));board=[...m.values()].sort((a,b)=>b.s-a.s).slice(0,10)}
 mergeBoard();
 const qualifies=s=>s>0&&(board.length<10||s>board[board.length-1].s);
 (async()=>{try{
@@ -362,11 +362,15 @@ const qualifies=s=>s>0&&(board.length<10||s>board[board.length-1].s);
     if(uid){const me=snap.docs.find(x=>x.id===uid);const e=me&&(me.data()||{}).e;mine=Array.isArray(e)?e.slice(0,10):[]}
     online=true;mergeBoard()},()=>{online=false});
 }catch(e){}})();
+const FB='https://gnome-arcade-default-rtdb.firebaseio.com';
+async function fbLoad(){if(db||!FB.startsWith('https'))return;try{const r=await fetch(FB+'/blaster.json?orderBy=%22s%22&limitToLast=10',{cache:'no-store'});if(!r.ok)return;const o=(await r.json())||{};shared=Object.values(o).filter(x=>x&&isFinite(+x.s)&&+x.s>0).map(x=>({n:clean(x.n),s:Math.max(0,Math.floor(+x.s)),t:+x.t||0}));online=true;mergeBoard()}catch(e){}}
+fbLoad();setInterval(()=>{if(!document.hidden)fbLoad()},30000);
+function fbSave(e){if(db||!FB.startsWith('https'))return;fetch(FB+'/blaster.json',{method:'POST',body:JSON.stringify({n:e.n,s:e.s,t:{'.sv':'timestamp'}})}).then(()=>fbLoad()).catch(()=>{})}
 async function saveScore(n,s){
   const e={n,s,t:Date.now()};
   local=[...local,e].sort((a,b)=>b.s-a.s).slice(0,10);
   try{localStorage.setItem('gb-scores-2',JSON.stringify(local))}catch(x){}
-  mergeBoard();
+  mergeBoard();fbSave(e);
   if(db&&uid){try{mine=[...mine,e].sort((a,b)=>b.s-a.s).slice(0,10);await db.doc('scores/'+uid).set({e:mine})}catch(x){}}
 }
 
@@ -736,13 +740,17 @@ function project(p,cx,cy,cz){p.camera.x=-cx;p.camera.y=(p.world.y||0)-cy;p.camer
 const clean=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,3)||'???';
 let local=[],shared=[],mine=[],board=[],db=null,uid=null,online=false;
 try{local=JSON.parse(localStorage.getItem('gc-times')||'[]').filter(e=>e&&typeof e.s==='number')}catch(e){local=[]}
-function mergeBoard(){const m=new Map();[...shared,...local].forEach(e=>m.set(e.n+'|'+e.s+'|'+(e.t||0),e));board=[...m.values()].sort((a,b)=>a.s-b.s).slice(0,10)}
+function mergeBoard(){const m=new Map();[...shared,...local].forEach(e=>m.set(e.n+'|'+e.s,e));board=[...m.values()].sort((a,b)=>a.s-b.s).slice(0,10)}
 mergeBoard();
 const qualifies=ms=>board.length<10||ms<board[board.length-1].s;
 (async()=>{try{if(!window.claude||!claude.use)return;const d=await claude.use('db');if(!d)return;db=d;const u=await claude.use('user');uid=u?await u.id():null;
   d.collection('cart').onSnapshot(snap=>{shared=[];snap.docs.forEach(doc=>{const e=(doc.data()||{}).e;if(Array.isArray(e))e.slice(0,10).forEach(x=>{if(x&&isFinite(+x.s)&&+x.s>0)shared.push({n:clean(x.n),s:Math.round(+x.s),p:Math.round(+x.p)||0,t:+x.t||0})})});
     if(uid){const me=snap.docs.find(x=>x.id===uid);const e=me&&(me.data()||{}).e;mine=Array.isArray(e)?e.slice(0,10):[]}online=true;mergeBoard()},()=>{online=false})}catch(e){}})();
-async function saveTime(n,s,p){const e={n,s,p,t:Date.now()};local=[...local,e].sort((a,b)=>a.s-b.s).slice(0,10);try{localStorage.setItem('gc-times',JSON.stringify(local))}catch(x){}mergeBoard();
+const FB='https://gnome-arcade-default-rtdb.firebaseio.com';
+async function fbLoad(){if(db||!FB.startsWith('https'))return;try{const r=await fetch(FB+'/cart.json?orderBy=%22s%22&limitToFirst=10',{cache:'no-store'});if(!r.ok)return;const o=(await r.json())||{};shared=Object.values(o).filter(x=>x&&isFinite(+x.s)&&+x.s>0).map(x=>({n:clean(x.n),s:Math.round(+x.s),p:Math.round(+x.p)||0,t:+x.t||0}));online=true;mergeBoard()}catch(e){}}
+fbLoad();setInterval(()=>{if(!document.hidden)fbLoad()},30000);
+function fbSave(e){if(db||!FB.startsWith('https'))return;fetch(FB+'/cart.json',{method:'POST',body:JSON.stringify({n:e.n,s:e.s,p:e.p,t:{'.sv':'timestamp'}})}).then(()=>fbLoad()).catch(()=>{})}
+async function saveTime(n,s,p){const e={n,s,p,t:Date.now()};local=[...local,e].sort((a,b)=>a.s-b.s).slice(0,10);try{localStorage.setItem('gc-times',JSON.stringify(local))}catch(x){}mergeBoard();fbSave(e);
   if(db&&uid){try{mine=[...mine,e].sort((a,b)=>a.s-b.s).slice(0,10);await db.doc('cart/'+uid).set({e:mine})}catch(x){}}}
 const fmtT=ms=>{const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,c=Math.floor(ms/10)%100;return m+':'+String(s).padStart(2,'0')+'.'+String(c).padStart(2,'0')};
 const ORD=['1ST','2ND','3RD','4TH','5TH','6TH'];
