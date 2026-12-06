@@ -44,7 +44,7 @@ h2{font-size:clamp(28px,5vw,44px)}
 <header class="top"><div class="wrap">
   <a class="logo" href="#top">Gnome Evolution</a>
   <nav class="nav" aria-label="Sections">
-    <a href="#rares">Rarest</a><a href="#floor">Floor</a><a href="#arcade">Arcade</a>
+    <a href="#rares">Rarest</a><a href="#floor">Floor</a><a href="#arcade">Arcade</a><a href="#weekly">Win an NFT</a>
     <a class="hide-s" href="https://xrp.cafe/collection/gnome-evolution">XRP.Cafe</a>
   </nav>
 </div></header>
@@ -184,6 +184,53 @@ h2{font-size:clamp(28px,5vw,44px)}
 </style>
 <section class="play band" id="arcade"><div class="wrap">
   <div class="ahead"><h2>GNOME ARCADE</h2><p>Two cabinets, one gnome. Pick a game, set a record, and put your initials on the board.</p></div>
+  <style>
+.wk{border:2px solid var(--yel);border-radius:18px;background:linear-gradient(180deg,rgba(255,201,60,.10),rgba(255,201,60,.03));padding:clamp(18px,3vw,28px);margin:0 0 30px}
+.wk-top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:baseline;justify-content:space-between}
+.wk h3{font:400 clamp(20px,3.4vw,28px) Bungee,sans-serif;color:var(--yel);margin:0}
+.wk-cd{font:400 12px "Press Start 2P",monospace;color:var(--cy)}
+.wk-rules{color:var(--mut);margin:10px 0 0;max-width:62em}
+.wk-last{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:rgba(98,216,243,.10);border:1px solid rgba(98,216,243,.35)}
+.wk-last b{color:var(--cy)}
+.wk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}
+.wk-col{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.wk-col h4{font:400 15px Bungee,sans-serif;margin:0 0 8px}
+.wk-col ol{margin:0;padding:0;list-style:none;font:400 12px/2.1 "Press Start 2P",monospace}
+.wk-col li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line)}
+.wk-col li:first-child{color:var(--yel)}
+.wk-col li:last-child{border-bottom:0}
+.wk-empty{color:var(--mut);font:400 14px Rubik,sans-serif}
+</style>
+<div class="wk" id="weekly" aria-live="polite">
+  <div class="wk-top"><h3>🏆 WEEKLY NFT CONTEST</h3><span class="wk-cd" id="wkCd"></span></div>
+  <p class="wk-rules">Every week, the <b>#1 score in Gnome Blaster</b> and the <b>#1 fastest race in Gnome Cart</b> each win a <b>Gnome Evolution NFT</b>. Weeks end Saturday at 9:30 PM Alaska time. Winners are announced here and on <a href="https://x.com/LedgerGnomes589">@LedgerGnomes589</a>. To claim, DM @LedgerGnomes589 with your initials and a screenshot of your score.</p>
+  <div class="wk-last" id="wkLast" hidden></div>
+  <div class="wk-grid">
+    <div class="wk-col"><h4>Gnome Blaster · this week</h4><ol id="wkB"><li class="wk-empty">Loading…</li></ol></div>
+    <div class="wk-col"><h4>Gnome Cart · this week</h4><ol id="wkC"><li class="wk-empty">Loading…</li></ol></div>
+  </div>
+</div>
+<script>
+{
+const FB='https://gnome-arcade-default-rtdb.firebaseio.com',WK=7*864e5,A=Date.UTC(2026,11,6,6,30);
+const CH='-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+const pid=t=>{let o='';for(let i=0;i<8;i++){o=CH[t%64]+o;t=Math.floor(t/64)}return o};
+const cl=v=>String(v||'').toUpperCase().replace(/[^A-Z?]/g,'').slice(0,3)||'???';
+const fT=ms=>{const m=Math.floor(ms/6e4),s=Math.floor(ms/1e3)%60,c=Math.floor(ms/10)%100;return m+':'+String(s).padStart(2,'0')+'.'+String(c).padStart(2,'0')};
+const fS=n=>n.toLocaleString('en-US');
+const wk=()=>Math.max(0,Math.floor((Date.now()-A)/WK));
+async function range(g,a,b){const u=FB+'/'+g+'.json?orderBy=%22$key%22&startAt=%22'+pid(a)+'%22&endAt=%22'+pid(b)+'%22';const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return Object.values((await r.json())||{})}
+function top(list,asc){const best=new Map();list.forEach(x=>{const s=+x.s;if(!isFinite(s)||s<=0)return;const n=cl(x.n),p=best.get(n);if(p===undefined||(asc?s<p:s>p))best.set(n,s)});return[...best].sort((a,b)=>asc?a[1]-b[1]:b[1]-a[1]).slice(0,5)}
+function fill(el,rows,f){el.innerHTML='';if(!rows.length){el.innerHTML='<li class="wk-empty">No scores yet this week. Be the first!</li>';return}rows.forEach(([n,s],i)=>{const li=document.createElement('li');li.innerHTML='<span>'+(i+1)+'. '+n+'</span><span>'+f(s)+'</span>';el.append(li)})}
+async function load(){const w=wk(),a=A+w*WK,b=a+WK;
+  try{const[bl,ca]=await Promise.all([range('blaster',a,b),range('cart',a,b)]);fill(document.getElementById('wkB'),top(bl,false),fS);fill(document.getElementById('wkC'),top(ca,true),fT)}catch(e){['wkB','wkC'].forEach(id=>document.getElementById(id).innerHTML='<li class="wk-empty">Board unavailable right now.</li>')}
+  if(w>=1){try{const[pb,pc]=await Promise.all([range('blaster',a-WK,a),range('cart',a-WK,a)]);const tb=top(pb,false)[0],tc=top(pc,true)[0];const d=new Date(a).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Anchorage'});
+    const L=document.getElementById('wkLast');L.hidden=false;L.innerHTML='🎉 <b>Winners for the week ending '+d+':</b> Gnome Blaster: '+(tb?'<b>'+tb[0]+'</b> with '+fS(tb[1]):'no entries')+' · Gnome Cart: '+(tc?'<b>'+tc[0]+'</b> in '+fT(tc[1]):'no entries')+'. Each wins a Gnome Evolution NFT. DM @LedgerGnomes589 to claim!'}catch(e){}}
+}
+function cd(){const end=A+(wk()+1)*WK,ms=Math.max(0,end-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;document.getElementById('wkCd').textContent='ENDS IN '+d+'D '+h+'H '+m+'M'}
+load();cd();setInterval(()=>{if(!document.hidden)load()},30000);setInterval(cd,30000);
+}
+</script>
   <div class="tabs" role="tablist" aria-label="Games">
     <button role="tab" id="t-blaster" aria-controls="p-blaster" aria-selected="true" data-g="blaster">Gnome Blaster</button>
     <button role="tab" id="t-cart" aria-controls="p-cart" aria-selected="false" data-g="cart">Gnome Cart</button>
