@@ -201,10 +201,27 @@ h2{font-size:clamp(28px,5vw,44px)}
 .wk-col li:last-child{border-bottom:0}
 .wk-empty{color:var(--mut);font:400 14px Rubik,sans-serif}
 .wk-at{font:400 clamp(16px,2.6vw,20px) Bungee,sans-serif;color:var(--cy);margin:26px 0 0}
+.wk-tools{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:16px}
+.wk-tools summary{cursor:pointer;color:var(--cy);font-weight:500;min-height:32px}
+.wk-mine{font:400 11px/2 "Press Start 2P",monospace;color:var(--mut);margin-top:6px}
+.wk-mine b{color:var(--yel);font-weight:400}
+.wk-vf{display:flex;gap:8px;margin-top:8px}
+.wk-vf input{font:400 13px "Press Start 2P",monospace;padding:10px;border-radius:10px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--ink);width:15em;text-transform:uppercase}
+.wk-vf button,.clm-btns button{font:400 14px Bungee,sans-serif;padding:10px 16px;border-radius:10px;border:0;background:var(--cy);color:#0b1030;cursor:pointer;min-height:44px}
+.wk-vr{margin:8px 0 0;min-height:1.2em}
+.clm{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:rgba(5,8,25,.78);padding:16px}
+.clm[hidden]{display:none}
+.clm-box{max-width:440px;width:100%;background:var(--bg2);border:2px solid var(--yel);border-radius:18px;padding:24px;text-align:center}
+.clm-box h3{font:400 24px Bungee,sans-serif;color:var(--yel);margin:0 0 6px}
+.clm-box p{margin:8px 0;color:var(--mut)}
+.clm-code{font:400 clamp(16px,5vw,22px) "Press Start 2P",monospace;color:var(--ink);background:rgba(0,0,0,.35);border:2px dashed var(--cy);border-radius:12px;padding:14px 8px;margin:6px 0 10px;user-select:all;letter-spacing:1px}
+.clm-note{font-size:14px}
+.clm-btns{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.clm-btns #clmOk{background:var(--yel)}
 </style>
 <div class="wk" id="weekly" aria-live="polite">
   <div class="wk-top"><h3>🏆 WEEKLY NFT CONTEST</h3><span class="wk-cd" id="wkCd"></span></div>
-  <p class="wk-rules">Every week, the <b>#1 score in Gnome Blaster</b> and the <b>#1 fastest race in Gnome Cart</b> each win a <b>Gnome Evolution NFT</b>. Weeks end Saturday at 9:30 PM Alaska time. Winners are announced here and on <a href="https://x.com/LedgerGnomes589">@LedgerGnomes589</a>. To claim, DM @LedgerGnomes589 with your initials and a screenshot of your score.</p>
+  <p class="wk-rules">Every week, the <b>#1 score in Gnome Blaster</b> and the <b>#1 fastest race in Gnome Cart</b> each win a <b>Gnome Evolution NFT</b>. Weeks end Saturday at 9:30 PM Alaska time. Winners are announced here and on <a href="https://x.com/LedgerGnomes589">@LedgerGnomes589</a>. Every saved score gives you a secret <b>claim code</b>. To claim a prize, DM @LedgerGnomes589 your claim code and your XRPL wallet address. Scores that look tampered with may be disqualified.</p>
   <div class="wk-last" id="wkLast" hidden></div>
   <div class="wk-grid">
     <div class="wk-col"><h4>Gnome Blaster · this week</h4><ol id="wkB"><li class="wk-empty">Loading…</li></ol></div>
@@ -215,7 +232,19 @@ h2{font-size:clamp(28px,5vw,44px)}
     <div class="wk-col"><h4>Gnome Blaster · all-time</h4><ol id="atB"><li class="wk-empty">Loading…</li></ol></div>
     <div class="wk-col"><h4>Gnome Cart · all-time</h4><ol id="atC"><li class="wk-empty">Loading…</li></ol></div>
   </div>
+  <div class="wk-tools">
+    <details><summary>My claim codes</summary><div id="wkMine" class="wk-mine"></div></details>
+    <details><summary>Check a claim code</summary><form id="wkVf" class="wk-vf"><input id="wkVi" placeholder="GNOME-XXXX-XXXX" autocomplete="off" spellcheck="false" aria-label="Claim code"><button>Check</button></form><p id="wkVr" class="wk-vr"></p></details>
+  </div>
 </div>
+<div id="clm" class="clm" role="dialog" aria-modal="true" aria-labelledby="clmH" hidden><div class="clm-box">
+  <h3 id="clmH">SCORE SAVED!</h3>
+  <p id="clmS"></p>
+  <p>Your secret claim code:</p>
+  <div class="clm-code" id="clmC"></div>
+  <p class="clm-note">Screenshot or copy this now. If you finish #1 this week, DM <b>@LedgerGnomes589</b> this code and your XRPL wallet address to win a Gnome NFT. Nobody else can see it. It's also saved under "My claim codes" on this device.</p>
+  <div class="clm-btns"><button id="clmCopy">Copy code</button><button id="clmOk">Got it</button></div>
+</div></div>
 <script>
 {
 const FB='https://gnome-arcade-default-rtdb.firebaseio.com',WK=7*864e5,A=Date.UTC(2026,11,6,6,30);
@@ -229,9 +258,9 @@ async function range(g,a,b){const u=FB+'/'+g+'.json?orderBy=%22$key%22&startAt=%
 function top(list,asc){const best=new Map();list.forEach(x=>{const s=+x.s;if(!isFinite(s)||s<=0)return;const n=cl(x.n),p=best.get(n);if(p===undefined||(asc?s<p:s>p))best.set(n,s)});return[...best].sort((a,b)=>asc?a[1]-b[1]:b[1]-a[1]).slice(0,5)}
 function fill(el,rows,f){el.innerHTML='';if(!rows.length){el.innerHTML='<li class="wk-empty">No scores yet this week. Be the first!</li>';return}rows.forEach(([n,s],i)=>{const li=document.createElement('li');li.innerHTML='<span>'+(i+1)+'. '+n+'</span><span>'+f(s)+'</span>';el.append(li)})}
 async function load(){const w=wk(),a=A+w*WK,b=a+WK;
-  try{const[bl,ca]=await Promise.all([range('blaster',a,b),range('cart',a,b)]);fill(document.getElementById('wkB'),top(bl,false),fS);fill(document.getElementById('wkC'),top(ca,true),fT)}catch(e){['wkB','wkC'].forEach(id=>document.getElementById(id).innerHTML='<li class="wk-empty">Board unavailable right now.</li>')}
+  try{const[bl,ca]=await Promise.all([range('blaster',a,b),range('cart',a,b)]);const rb=top(bl,false),rc=top(ca,true);window.__wkRows={blaster:rb,cart:rc};fill(document.getElementById('wkB'),rb,fS);fill(document.getElementById('wkC'),rc,fT)}catch(e){['wkB','wkC'].forEach(id=>document.getElementById(id).innerHTML='<li class="wk-empty">Board unavailable right now.</li>')}
   if(w>=1){try{const[pb,pc]=await Promise.all([range('blaster',a-WK,a),range('cart',a-WK,a)]);const tb=top(pb,false)[0],tc=top(pc,true)[0];const d=new Date(a).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Anchorage'});
-    const L=document.getElementById('wkLast');L.hidden=false;L.innerHTML='🎉 <b>Winners for the week ending '+d+':</b> Gnome Blaster: '+(tb?'<b>'+tb[0]+'</b> with '+fS(tb[1]):'no entries')+' · Gnome Cart: '+(tc?'<b>'+tc[0]+'</b> in '+fT(tc[1]):'no entries')+'. Each wins a Gnome Evolution NFT. DM @LedgerGnomes589 to claim!'}catch(e){}}
+    const L=document.getElementById('wkLast');L.hidden=false;L.innerHTML='🎉 <b>Winners for the week ending '+d+':</b> Gnome Blaster: '+(tb?'<b>'+tb[0]+'</b> with '+fS(tb[1]):'no entries')+' · Gnome Cart: '+(tc?'<b>'+tc[0]+'</b> in '+fT(tc[1]):'no entries')+'. Each wins a Gnome Evolution NFT. DM @LedgerGnomes589 with your claim code to collect!'}catch(e){}}
 }
 async function loadAll(){try{const q=async(g,o)=>{const r=await fetch(FB+'/'+g+'.json?orderBy=%22s%22&'+o,{cache:'no-store'});if(!r.ok)throw 0;return Object.values((await r.json())||{}).filter(x=>x&&isFinite(+x.s)&&+x.s>0).map(x=>[cl(x.n),+x.s])};
   const[b,c]=await Promise.all([q('blaster','limitToLast=10'),q('cart','limitToFirst=10')]);
@@ -239,6 +268,25 @@ async function loadAll(){try{const q=async(g,o)=>{const r=await fetch(FB+'/'+g+'
   fl(document.getElementById('atB'),b.sort((x,y)=>y[1]-x[1]),fS,'No scores yet. Be the first!');fl(document.getElementById('atC'),c.sort((x,y)=>x[1]-y[1]),fT,'No race times yet. Be the first!')}catch(e){['atB','atC'].forEach(id=>document.getElementById(id).innerHTML='<li class="wk-empty">Board unavailable right now.</li>')}}
 loadAll();setInterval(()=>{if(!document.hidden)loadAll()},30000);
 function cd(){const end=A+(wk()+1)*WK,ms=Math.max(0,end-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;document.getElementById('wkCd').textContent='ENDS IN '+d+'D '+h+'H '+m+'M'}
+window.gnomeWeekQual=(g,v)=>{const r=(window.__wkRows||{})[g];if(!r||!(v>0))return false;if(r.length<5)return true;return g==='cart'?v<r[4][1]:v>r[4][1]};
+const AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^GNOME/,'');
+async function hashCode(c){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(c)),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode('gnome-arcade-claim-v1'),iterations:120000,hash:'SHA-256'},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const GN={blaster:'Gnome Blaster',cart:'Gnome Cart'},fmt=(g,s)=>g==='cart'?fT(s):fS(s);
+function mine(){let a=[];try{a=JSON.parse(localStorage.getItem('gnome-claims')||'[]')}catch(e){}return Array.isArray(a)?a:[]}
+function showMine(){const el=document.getElementById('wkMine'),a=mine();el.innerHTML=a.length?a.slice().reverse().map(x=>'<div><b>'+x.c+'</b> · '+GN[x.g]+' · '+x.n+' '+fmt(x.g,x.s)+' · '+new Date(x.t).toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</div>').join(''):'No codes on this device yet. Save a high score to get one.'}
+window.gnomeClaim=async(g,e)=>{const r=new Uint32Array(8);crypto.getRandomValues(r);let raw='';r.forEach(v=>raw+=AL[v%AL.length]);const c='GNOME-'+raw.slice(0,4)+'-'+raw.slice(4);const h=await hashCode(c);
+  const a=mine();a.push({c,g,n:e.n,s:e.s,t:Date.now()});try{localStorage.setItem('gnome-claims',JSON.stringify(a.slice(-50)))}catch(x){}showMine();
+  document.getElementById('clmS').textContent=GN[g]+': '+e.n+' · '+fmt(g,e.s);document.getElementById('clmC').textContent=c;const m=document.getElementById('clm');m.hidden=false;setTimeout(()=>document.getElementById('clmOk').focus(),50);return h};
+document.getElementById('clmOk').addEventListener('click',()=>{document.getElementById('clm').hidden=true});
+document.getElementById('clmCopy').addEventListener('click',async ev=>{try{await navigator.clipboard.writeText(document.getElementById('clmC').textContent);ev.target.textContent='Copied!'}catch(x){ev.target.textContent='Select & copy'}setTimeout(()=>ev.target.textContent='Copy code',1800)});
+document.getElementById('wkVf').addEventListener('submit',async ev=>{ev.preventDefault();const out=document.getElementById('wkVr'),v=document.getElementById('wkVi').value;if(norm(v).length!==8){out.textContent='Codes look like GNOME-XXXX-XXXX.';return}out.textContent='Checking…';
+  try{const h=await hashCode(v),w=wk();let hit=null;
+    for(let k=w;k>=Math.max(0,w-3)&&!hit;k--){const a=A+k*WK;for(const g of ['blaster','cart']){const list=await range(g,a,a+WK),x=list.find(y=>y&&y.h===h);if(x){const asc=g==='cart',rk=top(list,asc).findIndex(([n,s])=>n===cl(x.n)&&s===+x.s);hit={g,x,k,rk};break}}}
+    if(!hit){out.innerHTML='❌ No score matches this code (checked the last 4 weeks).';return}
+    const wkEnd=new Date(A+(hit.k+1)*WK).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Anchorage'});
+    out.innerHTML='✅ Valid code: <b>'+GN[hit.g]+'</b> · '+cl(hit.x.n)+' · '+fmt(hit.g,+hit.x.s)+' · week ending '+wkEnd+(hit.rk>=0?' · ranked <b>#'+(hit.rk+1)+'</b> that week'+(hit.rk===0?' 🏆':''):' · not that player’s best score that week')+(hit.k===w?' (week still in progress)':'')}catch(e){out.textContent='Could not check right now. Try again.'}});
+showMine();
 load();cd();setInterval(()=>{if(!document.hidden)load()},30000);setInterval(cd,30000);
 }
 </script>
@@ -434,7 +482,7 @@ let local=[],shared=[],mine=[],board=[],db=null,uid=null,online=false;
 try{local=JSON.parse(localStorage.getItem('gb-scores-2')||'[]').filter(e=>e&&typeof e.s==='number')}catch(e){local=[]}
 function mergeBoard(){const m=new Map();[...shared,...local].forEach(e=>m.set(e.n+'|'+e.s,e));board=[...m.values()].sort((a,b)=>b.s-a.s).slice(0,10)}
 mergeBoard();
-const qualifies=s=>s>0&&(board.length<10||s>board[board.length-1].s);
+const qualifies=s=>s>0&&(board.length<10||s>board[board.length-1].s||!!(window.gnomeWeekQual&&window.gnomeWeekQual('blaster',s)));
 (async()=>{try{
   if(!window.claude||!claude.use)return;
   const d=await claude.use('db');if(!d)return;db=d;
@@ -447,7 +495,7 @@ const qualifies=s=>s>0&&(board.length<10||s>board[board.length-1].s);
 const FB='https://gnome-arcade-default-rtdb.firebaseio.com';
 async function fbLoad(){if(db||!FB.startsWith('https'))return;try{const r=await fetch(FB+'/blaster.json?orderBy=%22s%22&limitToLast=10',{cache:'no-store'});if(!r.ok)return;const o=(await r.json())||{};shared=Object.values(o).filter(x=>x&&isFinite(+x.s)&&+x.s>0).map(x=>({n:clean(x.n),s:Math.max(0,Math.floor(+x.s)),t:+x.t||0}));online=true;mergeBoard()}catch(e){}}
 fbLoad();setInterval(()=>{if(!document.hidden)fbLoad()},30000);
-function fbSave(e){if(db||!FB.startsWith('https'))return;fetch(FB+'/blaster.json',{method:'POST',body:JSON.stringify({n:e.n,s:e.s,t:{'.sv':'timestamp'}})}).then(()=>fbLoad()).catch(()=>{})}
+async function fbSave(e){if(db||!FB.startsWith('https'))return;let h=null;try{if(window.gnomeClaim)h=await window.gnomeClaim('blaster',e)}catch(x){}const b={n:e.n,s:e.s,t:{'.sv':'timestamp'}};if(h)b.h=h;try{let r=await fetch(FB+'/blaster.json',{method:'POST',body:JSON.stringify(b)});if(!r.ok&&h){delete b.h;await fetch(FB+'/blaster.json',{method:'POST',body:JSON.stringify(b)})}}catch(x){}fbLoad()}
 async function saveScore(n,s){
   const e={n,s,t:Date.now()};
   local=[...local,e].sort((a,b)=>b.s-a.s).slice(0,10);
@@ -824,14 +872,14 @@ let local=[],shared=[],mine=[],board=[],db=null,uid=null,online=false;
 try{local=JSON.parse(localStorage.getItem('gc-times')||'[]').filter(e=>e&&typeof e.s==='number')}catch(e){local=[]}
 function mergeBoard(){const m=new Map();[...shared,...local].forEach(e=>m.set(e.n+'|'+e.s,e));board=[...m.values()].sort((a,b)=>a.s-b.s).slice(0,10)}
 mergeBoard();
-const qualifies=ms=>board.length<10||ms<board[board.length-1].s;
+const qualifies=ms=>board.length<10||ms<board[board.length-1].s||!!(window.gnomeWeekQual&&window.gnomeWeekQual('cart',ms));
 (async()=>{try{if(!window.claude||!claude.use)return;const d=await claude.use('db');if(!d)return;db=d;const u=await claude.use('user');uid=u?await u.id():null;
   d.collection('cart').onSnapshot(snap=>{shared=[];snap.docs.forEach(doc=>{const e=(doc.data()||{}).e;if(Array.isArray(e))e.slice(0,10).forEach(x=>{if(x&&isFinite(+x.s)&&+x.s>0)shared.push({n:clean(x.n),s:Math.round(+x.s),p:Math.round(+x.p)||0,t:+x.t||0})})});
     if(uid){const me=snap.docs.find(x=>x.id===uid);const e=me&&(me.data()||{}).e;mine=Array.isArray(e)?e.slice(0,10):[]}online=true;mergeBoard()},()=>{online=false})}catch(e){}})();
 const FB='https://gnome-arcade-default-rtdb.firebaseio.com';
 async function fbLoad(){if(db||!FB.startsWith('https'))return;try{const r=await fetch(FB+'/cart.json?orderBy=%22s%22&limitToFirst=10',{cache:'no-store'});if(!r.ok)return;const o=(await r.json())||{};shared=Object.values(o).filter(x=>x&&isFinite(+x.s)&&+x.s>0).map(x=>({n:clean(x.n),s:Math.round(+x.s),p:Math.round(+x.p)||0,t:+x.t||0}));online=true;mergeBoard()}catch(e){}}
 fbLoad();setInterval(()=>{if(!document.hidden)fbLoad()},30000);
-function fbSave(e){if(db||!FB.startsWith('https'))return;fetch(FB+'/cart.json',{method:'POST',body:JSON.stringify({n:e.n,s:e.s,p:e.p,t:{'.sv':'timestamp'}})}).then(()=>fbLoad()).catch(()=>{})}
+async function fbSave(e){if(db||!FB.startsWith('https'))return;let h=null;try{if(window.gnomeClaim)h=await window.gnomeClaim('cart',e)}catch(x){}const b={n:e.n,s:e.s,p:e.p,t:{'.sv':'timestamp'}};if(h)b.h=h;try{let r=await fetch(FB+'/cart.json',{method:'POST',body:JSON.stringify(b)});if(!r.ok&&h){delete b.h;await fetch(FB+'/cart.json',{method:'POST',body:JSON.stringify(b)})}}catch(x){}fbLoad()}
 async function saveTime(n,s,p){const e={n,s,p,t:Date.now()};local=[...local,e].sort((a,b)=>a.s-b.s).slice(0,10);try{localStorage.setItem('gc-times',JSON.stringify(local))}catch(x){}mergeBoard();fbSave(e);
   if(db&&uid){try{mine=[...mine,e].sort((a,b)=>a.s-b.s).slice(0,10);await db.doc('cart/'+uid).set({e:mine})}catch(x){}}}
 const fmtT=ms=>{const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,c=Math.floor(ms/10)%100;return m+':'+String(s).padStart(2,'0')+'.'+String(c).padStart(2,'0')};
