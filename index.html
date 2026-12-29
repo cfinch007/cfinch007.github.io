@@ -47,13 +47,14 @@ h1 .big{padding-top:4.6vw;letter-spacing:-.01em}
 .text p{margin:0 0 18px;max-width:29em;font-size:clamp(17px,1.7vw,21px)}
 .text p+p{color:var(--mut)}
 .text strong{font-weight:500;color:var(--yel)}
+nav h2{margin:0 0 10px;font:400 clamp(20px,2.2vw,28px)/1.2 Bungee,Impact,sans-serif;color:var(--cream)}
 nav a{display:block;width:fit-content;font:400 clamp(27px,3.7vw,50px)/1.1 Bungee,Impact,sans-serif;text-decoration:none;padding:7px 0}
 /* Page names drift through the colors of the artwork, each a step behind the one above */
 nav a:not(.x){color:var(--yel);animation:hues 12s linear infinite}
-nav a:nth-child(2){animation-delay:-2.4s!important;color:#ff6b79}
-nav a:nth-child(3){animation-delay:-4.8s!important;color:#c3a3f0}
-nav a:nth-child(4){animation-delay:-7.2s!important;color:var(--cy)}
-nav a:nth-child(5){animation-delay:-9.6s!important;color:#74d65a}
+nav a:nth-of-type(2){animation-delay:-2.4s!important;color:#ff6b79}
+nav a:nth-of-type(3){animation-delay:-4.8s!important;color:#c3a3f0}
+nav a:nth-of-type(4){animation-delay:-7.2s!important;color:var(--cy)}
+nav a:nth-of-type(5){animation-delay:-9.6s!important;color:#74d65a}
 @keyframes hues{0%,100%{color:#ffc93c}20%{color:#ff6b79}40%{color:#c3a3f0}60%{color:#62d8f3}80%{color:#74d65a}}
 @media(prefers-reduced-motion:reduce){nav a{animation:none!important}}
 nav a:hover{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.14em}
@@ -80,7 +81,8 @@ h1 .big{padding-top:15vw}
       <p>An NFT project on the XRP Ledger with two collections: the 1,227 OG Gnomes that started it all, and Gnome Evolution, 335 hand-drawn gnomes that close out the series.</p>
       <p><strong>Next up: $GNOME,</strong> a community token. The plan is to give 20% of the supply free to Gnomes holders over four monthly drops, and to permanently lock 65% of the trading pool’s starting LP tokens at launch. It hasn’t launched yet, and plans may change.</p>
     </div>
-    <nav aria-label="Pages">
+    <nav aria-labelledby="links">
+      <h2 id="links">LINKS</h2>
       <a href="/og/">OG Gnomes</a>
       <a href="/evolution/">Gnome Evolution</a>
       <a href="/blaster/">Gnome Blaster</a>
