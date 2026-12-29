@@ -156,10 +156,10 @@ async function load(fresh){
     const raw=r.NFTs||[];let list=raw.map(parse);
     if(view==='sale')list=list.filter(g=>g.price);
     if(query)list=list.filter(g=>g.num===+query);
+    if(fresh)$('grid').textContent='';
     // XRP.Cafe matches any number containing the search, so keep looking until the exact one turns up
     if(query&&!list.length&&raw.length===40&&page<15){page++;return load(false)}
     list=list.filter(g=>!seen.has(g.id)&&seen.add(g.id));
-    if(fresh)$('grid').textContent='';
     $('grid').append(...list.map(card));page++;
     more.hidden=!!query||raw.length<40||(view==='sale'&&raw.some(n=>!+n.amount));
     say(seen.size?'':query?'No gnome '+query+' found. Try another number.':'No gnomes are for sale right now.');
