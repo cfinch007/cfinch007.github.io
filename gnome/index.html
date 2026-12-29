@@ -31,6 +31,13 @@ th{color:var(--mut);font-weight:500}
 td:first-child{color:var(--yel);font-weight:700}
 ul,ol{padding-left:24px}
 li{margin:10px 0}
+.lock{background:var(--bg2);border-radius:12px;padding:16px 20px 18px;margin:20px 0}
+.lock p{margin:14px 0 6px;font-weight:500}
+.lock p:first-child{margin-top:0}
+.lock p.end{margin:6px 0 0;text-align:right;color:var(--mut);font-size:15px}
+.bar{display:flex;gap:3px;height:48px;border-radius:8px;overflow:hidden}
+.bar span{display:flex;align-items:center;justify-content:center;background:#3a468f;font-weight:500;font-size:15px;white-space:nowrap}
+.bar .l{background:var(--yel);color:#1a1300;font-weight:700}
 main a{color:var(--cy)}
 li::marker{color:var(--yel)}
 </style>
@@ -39,8 +46,8 @@ li::marker{color:var(--yel)}
 <header><div><a class="logo" href="/">Gnome Evolution</a><a href="/">Back to the site</a></div></header>
 <main>
 <h1>$GNOME</h1>
-<p>Dec 23, 2026</p>
-<p>GNOME is a fun community token for Gnomes NFT holders on the XRP Ledger. Holders get 20% of the supply for free.</p>
+<p>Dec 29, 2026</p>
+<p>GNOME is a fun community token for Gnomes NFT holders on the XRP Ledger. Holders get 20% of the supply for free, and 65% of the trading pool’s LP tokens will be permanently locked at the start.</p>
 <h2>Who gets what</h2>
 <p>There will be 1 billion GNOME.</p>
 <table><thead><tr><th scope="col">Share</th><th scope="col">Goes to</th></tr></thead><tbody>
@@ -48,6 +55,16 @@ li::marker{color:var(--yel)}
 <tr><td>75%</td><td>A trading pool, where anyone can buy or sell</td></tr>
 <tr><td>5%</td><td>The project, which plans not to sell for 12 months</td></tr>
 </tbody></table>
+<h2>How the pool is locked</h2>
+<p>LP tokens are shares of the trading pool. Whoever holds them unlocked can take GNOME and XRP out of it. We will permanently lock <strong>65% of the initial LP tokens</strong> at the start, then burn more over 12 months until the project holds only 2%. Locked and burned LP tokens can never be used to withdraw from the pool. Until it is burned, the project could still withdraw its unlocked share.</p>
+<div class="lock">
+<p>At the start</p>
+<div class="bar"><span class="l" style="width:65%">65% locked</span><span style="width:35%">35% project</span></div>
+<p>After 12 months</p>
+<div class="bar"><span class="l" style="width:98%">98% locked</span><span style="width:2%"></span></div>
+<p class="end">2% project</p>
+</div>
+<p>These figures are shares of the initial LP tokens. They are separate from the 5% of the GNOME supply that goes to the project.</p>
 <h2>Your free tokens</h2>
 <ul>
 <li>You get about <strong>32,425 GNOME per NFT, each month, for four months</strong>. The exact amount depends on how many NFTs qualify.</li>
@@ -64,7 +81,6 @@ li::marker{color:var(--yel)}
 <ul>
 <li><strong>This is a meme coin.</strong> It could be worth nothing, and the price may swing a lot. Don’t expect to make money.</li>
 <li><strong>There is no profit share.</strong> GNOME gives you no ownership or income.</li>
-<li><strong>The project controls the trading pool</strong> and could withdraw it, unless we lock it for good. We’ll tell you which before it opens.</li>
 <li><strong>Official launch news.</strong> The official announcement of the $GNOME token launch will be on the <a href="https://x.com/LedgerGnomes589">@LedgerGnomes589</a> X account. Be safe.</li>
 <li><strong>Watch for scams.</strong> We will never ask for your secret key or ask you to send XRP to claim.</li>
 </ul>
