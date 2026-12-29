@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OG Gnomes | Gnome Evolution</title>
+<meta name="description" content="Meet the OG Gnomes: the original 1,227 on the XRP Ledger. Browse them by rarity, see what's for sale, or find yours by number.">
+<link rel="canonical" href="https://ledgergnomes589.com/og/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gnome Evolution">
+<meta property="og:url" content="https://ledgergnomes589.com/og/">
+<meta property="og:title" content="The OG Gnomes">
+<meta property="og:description" content="The original 1,227 gnomes on the XRP Ledger. Browse them all and find yours.">
+<meta property="og:image" content="https://ledgergnomes589.com/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Four OG Gnomes beside the title The OG Gnomes">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@LedgerGnomes589">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://ipfs.xrp.cafe">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1030;--bg2:#131a4a;--ink:#f1f5ff;--mut:#a9b6e6;--red:#ff4d5e;--yel:#ffc93c;--cy:#62d8f3;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2{font-family:Bungee,Rubik,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,5vw,44px)}
+.band{padding:clamp(36px,6vw,72px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border-radius:12px;font:500 16px Rubik,sans-serif;text-decoration:none;border:1px solid var(--line);cursor:pointer;color:var(--ink);background:rgba(255,255,255,.08)}
+.b-red{background:var(--red);border:0;box-shadow:0 4px 0 #a51d2b}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:rgba(11,16,48,.94);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;padding:10px max(5vw,16px)}
+.top a{text-decoration:none;color:var(--mut);font-weight:500;padding:10px 0}
+.top a:hover{color:var(--ink)}
+.top a.logo{font:400 18px Bungee,sans-serif;color:var(--yel)}
+.hero{background:radial-gradient(ellipse 70% 80% at 72% 40%,#2a3790 0%,#151d55 45%,var(--bg) 80%)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(44px,7vw,90px);text-shadow:0 4px 0 #0a0e2a}
+.hero h1 span{color:var(--red)}
+.lede{font-size:clamp(17px,2vw,20px);color:var(--mut);max-width:34em;margin:18px 0 26px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.art{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;width:100%;justify-self:center;transform:rotate(2deg)}
+.art img{display:block;width:100%;aspect-ratio:1;border-radius:18px;border:3px solid #0a0e2a;background:var(--bg2)}
+.stats{background:var(--bg2);border-block:1px solid var(--line);padding-block:clamp(28px,4vw,48px)}
+.tix{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.tk{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.tk.main{background:linear-gradient(160deg,#d9364a,#b32234);border:0}
+.tk small{display:block;color:var(--mut);font-size:14px}
+.tk.main small{color:#fff}
+.tk b{display:block;font:400 clamp(22px,3.2vw,34px) Bungee,sans-serif;white-space:nowrap}
+.tk i{font-style:normal;font-size:.5em;margin-left:4px}
+.note{color:var(--mut);font-size:14px;margin:16px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0 24px}
+.bar button[aria-pressed=true]{background:var(--cy);border-color:var(--cy);color:#0b1030}
+.bar form{display:flex;gap:8px;margin-left:auto}
+.bar input{width:150px;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:16px Rubik,sans-serif}
+.bar input::placeholder{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.card{position:relative;display:block;text-decoration:none;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:10px 10px 14px}
+.card:hover{border-color:var(--yel)}
+.card img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#1b2463}
+.rk{position:absolute;top:2px;left:2px;background:var(--yel);color:#1a1300;font:400 14px Bungee,sans-serif;padding:6px 10px;border-radius:12px 4px}
+.card h3{font:700 16px/1.3 Rubik,sans-serif;margin:10px 4px 4px}
+.card p{margin:0 4px;font-size:14px;color:var(--mut)}
+.card p b{color:var(--cy);font-weight:500;white-space:nowrap}
+#msg{color:var(--mut);margin:20px 0;text-align:center}
+#more{display:flex;margin:0 auto}
+.foot{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding-block:28px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+.foot code{overflow-wrap:anywhere}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px 18px}
+.foot nav a{color:var(--cy)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}.tix{grid-template-columns:repeat(2,1fr)}.tk.main{grid-column:1/-1}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.art{max-width:320px;order:-1}.bar form{margin-left:0;width:100%}.bar input{flex:1}}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="/">Gnome Evolution</a><a href="/">Back to the site</a></div></header>
+
+<section class="hero band"><div class="wrap">
+  <div>
+    <h1>The <span>OG</span> Gnomes</h1>
+    <p class="lede">The original 1,227: a mischievous army of gnomes on the XRP Ledger. Fearless, rebellious and unapologetically loud. This is where the Gnomes series began.</p>
+    <div class="cta"><a class="btn b-red" href="https://xrp.cafe/collection/ledger-gnomes">Buy on XRP.Cafe</a><a class="btn" href="#gnomes">Meet the gnomes</a></div>
+  </div>
+  <div class="art" id="art"></div>
+</div></section>
+
+<section class="stats band"><div class="wrap">
+  <div class="tix">
+    <div class="tk main"><small>Floor price</small><b><span id="sFloor">2</span><i>XRP</i></b></div>
+    <div class="tk"><small>Items</small><b>1,227</b></div>
+    <div class="tk"><small>Holders</small><b id="sHold">140</b></div>
+    <div class="tk"><small>Total volume</small><b><span id="sVol">1,013</span><i>XRP</i></b></div>
+    <div class="tk"><small>Listed</small><b><span id="sList">13.44</span><i>%</i></b></div>
+  </div>
+  <p class="note" id="sUpd">From XRP.Cafe, Dec 29, 2026</p>
+</div></section>
+
+<main class="band" id="gnomes"><div class="wrap">
+  <h2>Meet the gnomes</h2>
+  <div class="bar">
+    <button class="btn" type="button" data-v="rare" aria-pressed="true">Rarest first</button>
+    <button class="btn" type="button" data-v="sale" aria-pressed="false">For sale</button>
+    <form id="find" role="search"><input id="num" inputmode="numeric" maxlength="4" placeholder="Gnome number" aria-label="Gnome number"><button class="btn">Find</button></form>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p id="msg" role="status" hidden></p>
+  <button class="btn" id="more" type="button" style="margin-top:28px" hidden>Show more gnomes</button>
+  <p class="note">Rarity ranks and prices come from XRP.Cafe. Tap a gnome to see its traits, owner and offers.</p>
+</div></main>
+
+<footer class="foot band"><div class="wrap">
+  <div>NFT issuer <code>rMhbHGciVeMNzk6rZjZvCJw3Z24YoSerHg</code> · Taxon 0 · XRP Ledger</div>
+  <nav aria-label="Links"><a href="/">Gnome Evolution</a><a href="/gnome/">$GNOME</a><a href="https://xrp.cafe/collection/ledger-gnomes">XRP.Cafe</a><a href="https://x.com/LedgerGnomes589">@LedgerGnomes589 on X</a></nav>
+</div></footer>
+
+<script>
+{
+const API='https://api.xrp.cafe/api/collection/ledger-gnomes';
+// Original artwork on IPFS: the second address is a backup if the first is down.
+const HOSTS=['https://ipfs.xrp.cafe/ipfs/','https://ipfs.io/ipfs/'];
+const CID='bafybeicopddpwoaesrqp6ctnx4zc6gxpgnhqrvqlouiez3loroi7hu32rq/gnome-';
+// Shown right away, and kept if XRP.Cafe can't be reached: [number, rank, NFT id ending]
+const PRE='00081B58DC106125F1E3462C81213C5A64E2157914C29851',PRE2='00082710DC106125F1E3462C81213C5A64E2157914C29851';
+const SEED=[[0,1,PRE+'49B07FB2062BAF17'],[343,2,PRE+'7A59E438062BAD9D'],[72,3,PRE+'FA0DDF12062BAE77'],[952,4,PRE2+'155281B2062BB117'],[54,5,PRE+'662536EA062BAE4F'],[231,6,PRE2+'02214A2B062BB090'],[476,7,PRE2+'3A72AE4F062BB0B4'],[385,8,PRE2+'34E3C818062BB17D'],[721,9,PRE+'F8339255062BAEBA'],[303,10,PRE2+'1B4CD364062BB0C9']];
+const $=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const getJ=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
+function pic(num,lazy){const i=new Image(),p=CID+num+'.png';let h=0;i.alt='Gnome '+num;i.width=i.height=224;i.decoding='async';if(lazy)i.loading='lazy';
+  if(!num){i.src='/img/gnome-0.jpg';return i} // the original file is almost 10 MB
+  i.onerror=()=>{if(++h<HOSTS.length)i.src=HOSTS[h]+p};i.src=HOSTS[0]+p;return i}
+function el(t,c,s){const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e}
+function card(g){const a=el('a','card');a.href='https://xrp.cafe/nft/'+g.id;const p=el('p');
+  if(g.price){p.append('Listed · ',el('b','',fmt(g.price)+' XRP'))}else if(g.price===0)p.textContent='Not listed';
+  a.append(el('span','rk','#'+g.rank),pic(g.num,true),el('h3','','Gnome '+g.num),p);return a}
+const parse=n=>({num:+(String(n.item_name).match(/\d+/)||[0])[0],rank:+n.ranking,id:String(n.nft_id).replace(/[^0-9A-F]/gi,''),price:(+n.amount||0)/1e6});
+
+[343,385,1199,303].forEach(n=>$('art').append(pic(n)));
+$('grid').append(...SEED.map(([num,rank,id])=>card({num,rank,id})));
+
+let view='rare',query='',page=0,run=0,seen=new Set();
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+async function load(fresh){
+  const me=fresh?++run:run,more=$('more');if(fresh){page=0;seen=new Set()}
+  more.disabled=true;more.textContent='Loading…';
+  try{
+    const r=await getJ(API+'/nfts?pageNumber='+page+'&sort='+(view==='sale'?'price%20low':'rarity%20high')+'&forSaleItemType=&rarities=%5B%5D&fullAmount=false&rangeMin=0&rangeMax=100000000000&groupEditions=1'+(query?'&search='+query:''));
+    if(me!==run)return;
+    const raw=r.NFTs||[];let list=raw.map(parse);
+    if(view==='sale')list=list.filter(g=>g.price);
+    if(query)list=list.filter(g=>g.num===+query);
+    list=list.filter(g=>!seen.has(g.id)&&seen.add(g.id));
+    if(fresh)$('grid').textContent='';
+    $('grid').append(...list.map(card));page++;
+    more.hidden=!!query||raw.length<40||(view==='sale'&&raw.some(n=>!+n.amount));
+    say(seen.size?'':query?'No gnome '+query+' found. Try another number.':'No gnomes are for sale right now.');
+  }catch(e){if(me!==run)return;
+    if(fresh&&(query||view==='sale')){$('grid').textContent='';more.hidden=true}
+    say('XRP.Cafe isn’t answering right now. Try again in a minute.')}
+  more.disabled=false;more.textContent='Show more gnomes'}
+const tabs=document.querySelectorAll('[data-v]');
+const mark=v=>tabs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+tabs.forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;query='';$('num').value='';mark(view);load(true)}));
+$('find').addEventListener('submit',e=>{e.preventDefault();const v=$('num').value.replace(/\D/g,'');view='rare';query=v?String(+v):'';mark(query?'':'rare');load(true)});
+$('more').addEventListener('click',()=>load(false));
+load(true);
+
+async function stats(){try{const c=(await getJ(API))[0];if(!c||!(+c.FloorPrice>0))return;
+  $('sFloor').textContent=fmt(c.FloorPrice/1e6);$('sHold').textContent=fmt(c.holders);$('sVol').textContent=Math.round(c.totalCollectionVolume/1e6).toLocaleString('en-US');$('sList').textContent=fmt(c.percentListed);
+  $('sUpd').textContent='Live from XRP.Cafe · checked '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}catch(e){}}
+stats();setInterval(()=>{if(!document.hidden)stats()},60000);
+}
+</script>
+</body>
+</html>
