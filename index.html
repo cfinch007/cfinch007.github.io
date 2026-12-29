@@ -8,13 +8,13 @@
 // Links shared before this cover page existed (such as /#blaster) now live on the Gnome Evolution page
 if(/^#(blaster|cart|climb|arcade|weekly|rares|floor|media)$/.test(location.hash))location.replace('/evolution/'+location.hash);
 </script>
-<meta name="description" content="Two collections of gnomes on the XRP Ledger, with an arcade and a community token.">
+<meta name="description" content="An NFT project on the XRP Ledger with two collections, an arcade, and a community token on the way.">
 <link rel="canonical" href="https://ledgergnomes589.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gnomes">
 <meta property="og:url" content="https://ledgergnomes589.com/">
 <meta property="og:title" content="Welcome to Gnomes">
-<meta property="og:description" content="Two collections of gnomes on the XRP Ledger, with an arcade and a community token.">
+<meta property="og:description" content="An NFT project on the XRP Ledger with two collections, an arcade, and a community token on the way.">
 <meta property="og:image" content="https://ledgergnomes589.com/img/cover.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -23,44 +23,65 @@ if(/^#(blaster|cart|climb|arcade|weekly|rares|floor|media)$/.test(location.hash)
 <meta name="twitter:site" content="@LedgerGnomes589">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/img/evolution-191.webp">
 <style>
-:root{color-scheme:dark;--ink:#f1f5ff;--mut:#a9b6e6;--red:#ff4d5e;--yel:#ffc93c;--cy:#62d8f3;--line:rgba(255,255,255,.14)}
+:root{color-scheme:dark;--navy:#0b1030;--cream:#fff3dc;--mut:#b4c0ec;--red:#ff4d5e;--yel:#ffc93c;--cy:#62d8f3;--blk:#0a0a0c}
 *{box-sizing:border-box}
-body{margin:0;background:#0b1030;color:var(--ink);font:17px/1.6 Rubik,system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:clamp(40px,8vw,80px) 20px 40px}
-h1{font:400 clamp(36px,9vw,64px)/1.05 Bungee,Rubik,sans-serif;margin:0;text-wrap:balance}
-h1 span{color:var(--red)}
-.intro{color:var(--mut);font-size:clamp(17px,2.4vw,20px);margin:18px 0 36px}
-.pics{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,3vw,24px)}
-figure{margin:0}
-img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:18px}
-figcaption{color:var(--mut);font-size:15px;line-height:1.4;margin-top:10px}
-figcaption b{display:block;color:var(--ink);font-weight:500}
-nav{margin-top:40px;border-top:1px solid var(--line)}
-nav a{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 20px;padding:15px 0;border-bottom:1px solid var(--line);color:var(--mut);text-decoration:none}
-nav b{font:400 19px Bungee,Rubik,sans-serif;color:var(--yel)}
-nav a:hover b{color:var(--cy)}
-a:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
-footer{margin-top:32px;font-size:15px}
-footer a{color:var(--cy);display:inline-block;padding:8px 0}
+body{margin:0;background:var(--navy);color:var(--cream);font:17px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+a:focus-visible{outline:3px solid var(--cy);outline-offset:4px}
+/* The cover: painting on the left, flat red on the right, lettering across both, one gnome in front of it all */
+.cover{position:relative;height:60vw;overflow:hidden;background:var(--red);isolation:isolate}
+.cover .paint{position:absolute;left:0;top:0;width:50%;height:100%;object-fit:cover;object-position:46% 100%}
+.cover .front{position:absolute;right:.5vw;bottom:0;width:49vw;height:49vw;z-index:2}
+h1{position:absolute;inset:0;margin:0;z-index:1;font:400 22vw/1 Bungee,Impact,sans-serif;text-align:center;-webkit-text-stroke:.055em var(--blk);paint-order:stroke fill}
+h1 span{display:block}
+h1 .hi{position:absolute;left:3vw;top:2.6vw;font-size:4vw;-webkit-text-stroke-width:.16em}
+h1 .big{padding-top:4.6vw;letter-spacing:-.01em}
+.tags{display:grid;grid-template-columns:1fr 1fr;font-size:15px;line-height:1.4;background:var(--blk)}
+.tags p{margin:0;padding:12px max(3vw,16px)}
+.tags b{font-weight:500}
+.tags span{color:var(--mut)}
+.below{display:grid;grid-template-columns:1fr 1fr;gap:40px 0;padding:clamp(40px,7vw,96px) 0}
+.below>*{padding:0 max(3vw,16px)}
+.text p{margin:0 0 18px;max-width:29em;font-size:clamp(17px,1.7vw,21px)}
+.text p+p{color:var(--mut)}
+.text strong{font-weight:500;color:var(--yel)}
+nav a{display:block;width:fit-content;font:400 clamp(27px,3.7vw,50px)/1.1 Bungee,Impact,sans-serif;text-decoration:none;padding:7px 0}
+nav a:hover{color:var(--yel)}
+nav a.x{font:400 17px/1.6 Rubik,sans-serif;color:var(--cy);margin-top:14px}
+@media(max-width:700px){
+.cover{height:96vw}
+.cover .front{width:70vw;height:70vw;right:-9vw}
+.cover .paint{object-position:44% 100%}
+h1 .hi{font-size:7.4vw;left:4vw;top:4.4vw}
+h1 .big{padding-top:15vw}
+.below{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
 <main>
-  <h1>Welcome to <span>Gnomes</span></h1>
-  <p class="intro">Gnomes is an NFT project on the XRP Ledger with two collections: the 1,227 OG Gnomes that started it all, and Gnome Evolution, 335 hand-drawn gnomes that close out the series.</p>
-  <div class="pics">
-    <figure><img src="/img/gnome-0.jpg" alt="Gnome 0, a yellow gnome in rainbow sunglasses and a DGN tank top" width="480" height="480"><figcaption><b>Gnome 0</b>Rarest OG Gnome</figcaption></figure>
-    <figure><img src="/img/evolution-191.jpg" alt="Gnome 191, a gnome with snakes for hair, a spiked leather jacket and a mug of coffee" width="640" height="640"><figcaption><b>Gnome 191</b>Rarest in Gnome Evolution</figcaption></figure>
+  <div class="cover">
+    <img class="paint" src="/img/gnome-0-large.jpg" alt="Gnome 0, a painted yellow gnome in rainbow sunglasses and a DGN tank top" width="1200" height="1200">
+    <h1><span class="hi">Welcome to</span> <span class="big">Gnomes</span></h1>
+    <img class="front" src="/img/evolution-191.webp" alt="Gnome 191, with snakes for hair, a spiked leather jacket and a mug of coffee" width="1200" height="1200">
   </div>
-  <nav aria-label="Pages">
-    <a href="/og/"><b>OG Gnomes</b>Browse the original 1,227</a>
-    <a href="/evolution/"><b>Gnome Evolution</b>The 335, the arcade and contests</a>
-    <a href="/blaster/"><b>Gnome Blaster</b>Play the shooter</a>
-    <a href="/cart/"><b>Gnome Cart</b>Play the racer</a>
-    <a href="/gnome/"><b>$GNOME</b>The community token</a>
-  </nav>
-  <footer><a href="https://x.com/LedgerGnomes589">@LedgerGnomes589 on X</a></footer>
+  <div class="tags"><p><b>Gnome 0</b><br><span>Rarest OG Gnome</span></p><p><b>Gnome 191</b><br><span>Rarest in Gnome Evolution</span></p></div>
+  <div class="below">
+    <div class="text">
+      <p>An NFT project on the XRP Ledger with two collections: the 1,227 OG Gnomes that started it all, and Gnome Evolution, 335 hand-drawn gnomes that close out the series.</p>
+      <p><strong>Next up: $GNOME,</strong> a community token. The plan is to give 20% of the supply free to Gnomes holders over four monthly drops, and to permanently lock 65% of the trading pool’s starting LP tokens at launch. It hasn’t launched yet, and plans may change.</p>
+    </div>
+    <nav aria-label="Pages">
+      <a href="/og/">OG Gnomes</a>
+      <a href="/evolution/">Gnome Evolution</a>
+      <a href="/blaster/">Gnome Blaster</a>
+      <a href="/cart/">Gnome Cart</a>
+      <a href="/gnome/">$GNOME</a>
+      <a class="x" href="https://x.com/LedgerGnomes589">@LedgerGnomes589 on X</a>
+    </nav>
+  </div>
 </main>
 </body>
 </html>
