@@ -42,17 +42,21 @@ h1{position:absolute;inset:0;margin:0;z-index:1;font:400 22vw/1 Bungee,Impact,sa
 h1 span{display:block}
 h1 .hi{position:absolute;left:3vw;top:2.6vw;font-size:4vw;-webkit-text-stroke-width:.16em}
 h1 .big{padding-top:4.6vw;letter-spacing:-.01em}
-.tags{display:grid;grid-template-columns:1fr 1fr;font-size:15px;line-height:1.4;background:var(--blk)}
-.tags p{margin:0;padding:12px max(3vw,16px)}
-.tags b{font-weight:500}
-.tags span{color:var(--mut)}
 .below{display:grid;grid-template-columns:1fr 1fr;gap:40px 0;padding:clamp(40px,7vw,96px) 0}
 .below>*{padding:0 max(3vw,16px)}
 .text p{margin:0 0 18px;max-width:29em;font-size:clamp(17px,1.7vw,21px)}
 .text p+p{color:var(--mut)}
 .text strong{font-weight:500;color:var(--yel)}
 nav a{display:block;width:fit-content;font:400 clamp(27px,3.7vw,50px)/1.1 Bungee,Impact,sans-serif;text-decoration:none;padding:7px 0}
-nav a:hover{color:var(--yel)}
+/* Page names drift through the colors of the artwork, each a step behind the one above */
+nav a:not(.x){color:var(--yel);animation:hues 12s linear infinite}
+nav a:nth-child(2){animation-delay:-2.4s!important;color:#ff6b79}
+nav a:nth-child(3){animation-delay:-4.8s!important;color:#c3a3f0}
+nav a:nth-child(4){animation-delay:-7.2s!important;color:var(--cy)}
+nav a:nth-child(5){animation-delay:-9.6s!important;color:#74d65a}
+@keyframes hues{0%,100%{color:#ffc93c}20%{color:#ff6b79}40%{color:#c3a3f0}60%{color:#62d8f3}80%{color:#74d65a}}
+@media(prefers-reduced-motion:reduce){nav a{animation:none!important}}
+nav a:hover{text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.14em}
 nav a.x{font:400 17px/1.6 Rubik,sans-serif;color:var(--cy);margin-top:14px}
 @media(max-width:700px){
 .cover{height:96vw}
@@ -71,7 +75,6 @@ h1 .big{padding-top:15vw}
     <h1><span class="hi">Welcome to</span> <span class="big">Gnomes</span></h1>
     <div class="front" id="medusa"><img src="/img/evolution-191.webp" alt="Gnome 191, with snakes for hair, a spiked leather jacket and a mug of coffee" width="1200" height="1200"></div>
   </div>
-  <div class="tags"><p><b>Gnome 0</b><br><span>Rarest OG Gnome</span></p><p><b>Gnome 191</b><br><span>Rarest in Gnome Evolution</span></p></div>
   <div class="below">
     <div class="text">
       <p>An NFT project on the XRP Ledger with two collections: the 1,227 OG Gnomes that started it all, and Gnome Evolution, 335 hand-drawn gnomes that close out the series.</p>
