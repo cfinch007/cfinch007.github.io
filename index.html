@@ -46,6 +46,15 @@ h1 .big{padding-top:4.6vw;letter-spacing:-.01em}
 .below>*{padding:0 max(3vw,16px)}
 .text p{margin:0 0 .8em;max-width:22em;font-size:clamp(27px,2.7vw,40px);line-height:1.32;letter-spacing:.015em;color:var(--cream);-webkit-text-stroke:.16em var(--blk);paint-order:stroke fill}
 .text strong{font-weight:400}
+/* Countdown to the $GNOME launch */
+.cd{max-width:600px;margin-top:28px;padding:18px 18px 16px;background:var(--blk);color:var(--cream);border-radius:18px;font-family:Bungee,Impact,sans-serif;text-align:center}
+.cd h2{margin:0;font:400 clamp(18px,1.9vw,25px)/1.2 Bungee,Impact,sans-serif}
+.cd .when{margin:4px 0 14px;font-size:clamp(16px,1.6vw,20px);line-height:1.25;color:#ffc93c}
+.cd .t{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cd .t[hidden]{display:none}
+.cd .t div{background:var(--red);border-radius:10px;padding:10px 2px 8px;color:var(--blk);font-size:clamp(11px,1vw,14px);line-height:1.2}
+.cd b{display:block;color:var(--cream);font-weight:400;font-size:clamp(34px,4vw,54px);line-height:1.05;-webkit-text-stroke:.14em var(--blk);paint-order:stroke fill}
+.cd .z{margin:12px 0 0;font:15px/1.4 system-ui,sans-serif}
 nav h2{margin:0 0 10px;font:400 clamp(20px,2.2vw,28px)/1.2 Bungee,Impact,sans-serif;color:var(--blk)}
 nav a{-webkit-text-stroke:.13em var(--blk);paint-order:stroke fill;display:block;width:fit-content;font:400 clamp(27px,3.7vw,50px)/1.1 Bungee,Impact,sans-serif;text-decoration:none;padding:7px 0}
 /* Page names drift through the colors of the artwork, each a step behind the one above */
@@ -77,6 +86,12 @@ h1 .big{padding-top:15vw}
     <div class="text">
       <p>An NFT project that lives on the XRP Ledger with two collections: the 1,227 OG Gnomes that started it all, and Gnome Evolution, 335 hand-drawn dynamic gnomes that close out the series.</p>
       <p><strong>Next up: $GNOME,</strong> a community token. The plan is to give 20% of the supply free to Gnomes holders over four monthly drops, and to permanently lock 65% of the trading pool’s initial LP tokens at launch. Then continue to burn 33% of the LP tokens over a 12-month period. $GNOME hasn’t launched yet, and plans may evolve before launch.</p>
+      <section class="cd" id="cd" aria-labelledby="cdh">
+        <h2 id="cdh">$GNOME token launch</h2>
+        <div class="when"><time datetime="2027-01-16">January 16, 2027</time></div>
+        <div class="t" role="timer" hidden><div><b>0</b>Days</div><div><b>00</b>Hours</div><div><b>00</b>Minutes</div><div><b>00</b>Seconds</div></div>
+        <div class="z">Counting down to the start of January 16, Alaska time.</div>
+      </section>
     </div>
     <nav aria-labelledby="links">
       <h2 id="links">LINKS</h2>
@@ -89,6 +104,18 @@ h1 .big{padding-top:15vw}
     </nav>
   </div>
 </main>
+<script>
+// Counts down to the $GNOME launch. To change the time, edit LAUNCH (-09:00 is Alaska time in January).
+{
+const LAUNCH=Date.parse('2027-01-16T00:00:00-09:00'),box=document.getElementById('cd'),t=box.querySelector('.t'),n=[...t.querySelectorAll('b')];
+const tick=()=>{
+  const left=Math.ceil((LAUNCH-Date.now())/1000);
+  if(left<=0){t.hidden=true;box.querySelector('.z').textContent='Launch day is here. Watch @LedgerGnomes589 on X for the official announcement.';return}
+  [Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].forEach((v,i)=>n[i].textContent=i?String(v).padStart(2,'0'):v);
+  t.hidden=false;setTimeout(tick,1000-Date.now()%1000+5)};
+tick();
+}
+</script>
 <script>
 // Makes the snakes sway: the picture is redrawn with a gentle bend around each snake's neck.
 // If the browser can't do this, or the visitor asked for less motion, the still picture stays.
